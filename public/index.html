@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusFlow — Visual AI Agent Orchestration Platform</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-left">
+      <button class="brand" id="nav-brand" type="button">
+        <span class="brand-mark">NF</span>
+        <span class="brand-name">NexusFlow</span>
+      </button>
+      <nav class="nav-links">
+        <button class="nav-link active" data-view="landing" type="button">Overview</button>
+        <button class="nav-link" data-view="studio" type="button">Studio</button>
+      </nav>
+    </div>
+
+    <div class="nav-right">
+      <div class="template-picker" id="studio-controls" hidden>
+        <select id="template-select" aria-label="Load template">
+          <option value="">Load Template...</option>
+          <option value="linkedin">LinkedIn Automation</option>
+          <option value="youtube">YouTube Faceless Maker</option>
+          <option value="github">GitHub Profile Sync</option>
+        </select>
+        <button class="btn btn-secondary" id="export-json-btn" type="button">Export JSON</button>
+        <button class="btn btn-primary" id="run-workflow-btn" type="button">Run Agent</button>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" type="button" title="Toggle light/dark theme" aria-label="Toggle theme">
+        <span id="theme-icon">☾</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- LANDING VIEW -->
+  <main id="landing-view" class="view active">
+    <section class="hero">
+      <div class="hero-content">
+        <span class="badge">Visual AI Agent Orchestration</span>
+        <h1>Build autonomous AI workflows without glue code.</h1>
+        <p class="hero-sub">
+          Drag and drop triggers, Gemini CLI background agents, GitHub-synced skills, and social or dev connectors into repeatable pipelines.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-lg" id="launch-studio-btn" type="button">Open Visual Studio</button>
+          <button class="btn btn-secondary btn-lg" id="try-youtube-btn" type="button">Try YouTube Faceless Flow</button>
+        </div>
+      </div>
+
+      <div class="hero-preview">
+        <div class="preview-header">
+          <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+          <span class="preview-title">youtube-faceless-pipeline.flow</span>
+        </div>
+        <div class="preview-nodes">
+          <div class="mini-node">
+            <span class="mini-tag trigger">Trigger</span>
+            <strong>Daily Trend Radar</strong>
+            <small>Finds rising niche topics</small>
+          </div>
+          <div class="mini-arrow">→</div>
+          <div class="mini-node">
+            <span class="mini-tag ai">Gemini CLI</span>
+            <strong>Script &amp; Scene Agent</strong>
+            <small>Background CLI worker</small>
+          </div>
+          <div class="mini-arrow">→</div>
+          <div class="mini-node">
+            <span class="mini-tag action">Connector</span>
+            <strong>YouTube Uploader</strong>
+            <small>Stages video + SEO tags</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Core Capabilities</h2>
+      <div class="grid-4">
+        <article class="card">
+          <h3>Drag &amp; Drop Canvas</h3>
+          <p>Wire triggers, reasoning nodes, and actions visually with live Bezier connectors and instant JSON export.</p>
+        </article>
+        <article class="card">
+          <h3>Background Gemini CLI</h3>
+          <p>Offload heavy coding, research, and synthesis tasks to non-blocking background Gemini CLI worker processes.</p>
+        </article>
+        <article class="card">
+          <h3>GitHub Skill Sync</h3>
+          <p>Discover and attach relevant community <code>SKILL.md</code> workflows from GitHub based on your natural-language goal.</p>
+        </article>
+        <article class="card">
+          <h3>Universal Connectors</h3>
+          <p>Automate LinkedIn posts, YouTube faceless channels, GitHub READMEs, webhooks, and custom scripts from one place.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Starter Blueprints</h2>
+      <div class="grid-3">
+        <article class="card blueprint-card">
+          <span class="mini-tag action">Social</span>
+          <h3>LinkedIn Automation</h3>
+          <p>Monitor industry news, draft high-signal posts via Gemini CLI, and schedule publishing.</p>
+          <button class="btn btn-secondary" data-load-template="linkedin" type="button">Open in Studio</button>
+        </article>
+        <article class="card blueprint-card">
+          <span class="mini-tag ai">Media</span>
+          <h3>YouTube Faceless Maker</h3>
+          <p>Generate hooks, narration scripts, visual prompts, and upload-ready metadata automatically.</p>
+          <button class="btn btn-secondary" data-load-template="youtube" type="button">Open in Studio</button>
+        </article>
+        <article class="card blueprint-card">
+          <span class="mini-tag trigger">Developer</span>
+          <h3>GitHub Profile Sync</h3>
+          <p>Analyze repositories, match relevant skills, and keep your profile README fresh on schedule.</p>
+          <button class="btn btn-secondary" data-load-template="github" type="button">Open in Studio</button>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- STUDIO VIEW -->
+  <main id="studio-view" class="view" hidden>
+    <aside class="sidebar left-sidebar">
+      <div class="sidebar-tabs">
+        <button class="tab-btn active" data-tab="connectors" type="button">Connectors</button>
+        <button class="tab-btn" data-tab="skills" type="button">GitHub Skills</button>
+      </div>
+
+      <div id="tab-connectors" class="tab-panel active">
+        <input type="search" id="connector-search" class="input" placeholder="Filter connectors..." />
+        <div id="connector-list" class="palette-list"></div>
+      </div>
+
+      <div id="tab-skills" class="tab-panel" hidden>
+        <form id="skill-search-form" class="skill-search-form">
+          <input type="search" id="skill-query" class="input" placeholder="e.g. youtube, linkedin, github..." />
+          <button class="btn btn-primary btn-sm" type="submit">Sync</button>
+        </form>
+        <div id="skill-results" class="palette-list">
+          <p class="muted-note">Describe what you want to automate to match relevant GitHub skills.</p>
+        </div>
+      </div>
+    </aside>
+
+    <section class="canvas-wrapper">
+      <div class="canvas-toolbar">
+        <span id="canvas-stats">0 nodes · 0 connections</span>
+        <div class="toolbar-actions">
+          <button class="btn btn-secondary btn-sm" id="zoom-out-btn" type="button">-</button>
+          <span id="zoom-label">100%</span>
+          <button class="btn btn-secondary btn-sm" id="zoom-in-btn" type="button">+</button>
+          <button class="btn btn-secondary btn-sm" id="clear-canvas-btn" type="button">Clear</button>
+        </div>
+      </div>
+      <div id="canvas-stage" class="canvas-stage">
+        <svg id="wire-layer" class="wire-layer"></svg>
+        <div id="node-layer" class="node-layer"></div>
+      </div>
+    </section>
+
+    <aside class="sidebar right-sidebar">
+      <div class="inspector-section">
+        <h3>Node Inspector</h3>
+        <div id="inspector-empty" class="muted-note">Select a node on the canvas to configure its prompt, model, or connector settings.</div>
+        <form id="inspector-form" hidden>
+          <label class="field">
+            <span>Title</span>
+            <input type="text" id="node-title-input" class="input" />
+          </label>
+          <label class="field">
+            <span>Category</span>
+            <input type="text" id="node-category-input" class="input" readonly />
+          </label>
+          <label class="field">
+            <span>Prompt / Configuration</span>
+            <textarea id="node-config-input" class="input textarea" rows="5"></textarea>
+          </label>
+          <div class="inspector-actions">
+            <button class="btn btn-danger btn-sm" id="delete-node-btn" type="button">Delete Node</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="console-section">
+        <div class="console-header">
+          <h3>Agent Run Console</h3>
+          <span id="run-status" class="status-pill">Idle</span>
+        </div>
+        <pre id="run-logs" class="run-logs">Ready. Click "Run Agent" to execute this workflow with the background Gemini CLI runner.</pre>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
