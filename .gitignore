@@ -1,5 +1,6 @@
 # Dependencies
 node_modules/
+dist/
 __pycache__/
 *.pyc
 .venv/
@@ -15,5 +16,6 @@ Thumbs.db
 
 # Local runtime & scheduler state
 .scheduler/
+.hallmark/
 logs/
 tmp/

@@ -6,7 +6,8 @@ import { runWorkflowJob, listJobs } from "./agent/gemini-runner.js";
 import { searchSkills } from "./agent/skill-sync.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PUBLIC_DIR = path.join(__dirname, "public");
+const DIST_DIR = path.join(__dirname, "dist");
+const PUBLIC_DIR = fs.existsSync(DIST_DIR) ? DIST_DIR : path.join(__dirname, "public");
 const PORT = Number(process.env.PORT || 3456);
 
 const MIME_TYPES = {
