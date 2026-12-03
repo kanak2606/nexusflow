@@ -10,6 +10,7 @@ import { buildInstagramPost } from "./connectors/instagram.js";
 import { buildSheetsAppendRequest, buildGmailDraft } from "./connectors/google-workspace.js";
 import { buildCdpEndpoint } from "./control/browser-cdp.js";
 import { evaluateDesktopAction } from "./control/computer-use.js";
+import { withRetry } from "./retry.js";
 import { runExtensionProcessor, evaluateExtensionGuards } from "./extensions/registry.js";
 
 const jobs = new Map();
@@ -185,7 +186,7 @@ export async function runWorkflowJob(workflow, options = {}) {
         stepOutput = `[dry-run] Simulated Gemini CLI (${settings.geminiBinary}) for "${node.title}": ${resolvedConfig || "ok"}`;
         logs.push(`  -> ${stepOutput}`);
       } else {
-        const result = await invokeGeminiCli(prompt, settings.geminiBinary);
+        const result = await withRetry(() => invokeGeminiCli(prompt, settings.geminiBinary), { retries: Number(node.retries || 0), delayMs: 100 });
         stepOutput = result.output;
         stepStatus = result.ok ? "ok" : result.reason;
         logs.push(`  -> Gemini CLI (${result.reason}): ${result.output.slice(0, 280)}`);

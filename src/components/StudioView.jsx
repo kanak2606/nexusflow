@@ -401,6 +401,18 @@ export default function StudioView({
                 </select>
               </label>
               <label className="field">
+                <span>Retries on failure</span>
+                <select
+                  className="input"
+                  value={String(selectedNode.retries ?? 0)}
+                  onChange={(e) => updateSelected({ retries: Number(e.target.value) })}
+                >
+                  <option value="0">0 (no retry)</option>
+                  <option value="1">1 retry</option>
+                  <option value="2">2 retries</option>
+                </select>
+              </label>
+              <label className="field">
                 <span>Prompt / configuration (supports {"{{input}}"} & {"{{prev.output}}"})</span>
                 <textarea
                   className="input textarea"
