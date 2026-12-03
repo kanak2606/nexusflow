@@ -3,10 +3,33 @@ import { INTEGRATIONS } from "../data/catalog.js";
 
 export default function ConnectorsView({ onUseInStudio }) {
   const [filter, setFilter] = useState("");
+  const [previews, setPreviews] = useState({});
+  const [loadingId, setLoadingId] = useState(null);
+
   const visible = INTEGRATIONS.filter((item) => {
     const q = filter.trim().toLowerCase();
     return !q || `${item.name} ${item.group} ${item.summary}`.toLowerCase().includes(q);
   });
+
+  async function handlePreview(item) {
+    setLoadingId(item.id);
+    try {
+      const res = await fetch("/api/connectors/preview", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ connectorId: item.id })
+      });
+      const data = await res.json();
+      setPreviews((prev) => ({
+        ...prev,
+        [item.id]: typeof data.payload === "string" ? data.payload : JSON.stringify(data.payload, null, 2)
+      }));
+    } catch (err) {
+      setPreviews((prev) => ({ ...prev, [item.id]: `Preview error: ${err.message}` }));
+    } finally {
+      setLoadingId(null);
+    }
+  }
 
   return (
     <main className="page-shell">
@@ -34,11 +57,25 @@ export default function ConnectorsView({ onUseInStudio }) {
               <span className="signal-matched">{item.status}</span>
             </div>
             <p>{item.summary}</p>
-            <div>
-              <button className="btn btn-ghost btn-sm" onClick={onUseInStudio} type="button">
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <button
+                className="btn btn-primary btn-sm"
+                onClick={() => onUseInStudio(item.id)}
+                type="button"
+              >
                 Use in studio
               </button>
+              <button
+                className="btn btn-ghost btn-sm"
+                onClick={() => handlePreview(item)}
+                type="button"
+              >
+                {loadingId === item.id ? "Testing..." : "Test payload"}
+              </button>
             </div>
+            {previews[item.id] && (
+              <pre className="run-logs" style={{ marginTop: 8 }}>{previews[item.id]}</pre>
+            )}
           </div>
         ))}
       </div>

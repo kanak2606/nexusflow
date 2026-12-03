@@ -1,27 +1,77 @@
-import React, { useEffect, useState } from "react";
-import { Download, Moon, Play, Sun } from "lucide-react";
-import { TEMPLATES } from "./data/catalog.js";
+import React, { useEffect, useRef, useState } from "react";
+import { Download, FlaskConical, Moon, Play, Sun, Upload } from "lucide-react";
+import { CONNECTORS, TEMPLATES } from "./data/catalog.js";
+import { INTEGRATION_TO_CONNECTOR } from "./utils/workflow.js";
 import LandingView from "./components/LandingView.jsx";
 import StudioView from "./components/StudioView.jsx";
 import ConnectorsView from "./components/ConnectorsView.jsx";
 import SettingsView from "./components/SettingsView.jsx";
 
+function loadSavedFlow() {
+  try {
+    const raw = localStorage.getItem("nexusflow-flow");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed?.nodes) && Array.isArray(parsed?.edges)) return parsed;
+    }
+  } catch {
+    // ignore corrupted local storage
+  }
+  return {
+    nodes: TEMPLATES.youtube.nodes,
+    edges: TEMPLATES.youtube.edges
+  };
+}
+
 export default function App() {
   const [theme, setTheme] = useState(() => localStorage.getItem("nexusflow-theme") || "dark");
   const [view, setView] = useState("overview");
-  const [flow, setFlow] = useState(() => ({
-    nodes: TEMPLATES.youtube.nodes,
-    edges: TEMPLATES.youtube.edges
-  }));
+  const [flow, setFlow] = useState(loadSavedFlow);
+  const [runInput, setRunInput] = useState("");
   const [runStatus, setRunStatus] = useState("Idle");
   const [runLogs, setRunLogs] = useState(
-    'Ready. Select "Run agent" to execute this workflow with the background Gemini CLI runner.'
+    'Ready. Select "Dry run" to simulate or "Run agent" to execute via Gemini CLI.'
   );
+  const [jobHistory, setJobHistory] = useState([]);
+  const [pendingSelectId, setPendingSelectId] = useState(null);
+  const importInputRef = useRef(null);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("nexusflow-theme", theme);
   }, [theme]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("nexusflow-flow", JSON.stringify(flow));
+    } catch {
+      // ignore quota errors
+    }
+  }, [flow]);
+
+  useEffect(() => {
+    refreshJobs();
+  }, []);
+
+  async function refreshJobs() {
+    try {
+      const res = await fetch("/api/agent/jobs");
+      if (!res.ok) return;
+      const data = await res.json();
+      setJobHistory(data.jobs || []);
+    } catch {
+      // server optional during static preview
+    }
+  }
+
+  async function clearHistory() {
+    try {
+      await fetch("/api/agent/jobs", { method: "DELETE" });
+      setJobHistory([]);
+    } catch {
+      setJobHistory([]);
+    }
+  }
 
   function loadTemplate(key) {
     const tpl = TEMPLATES[key];
@@ -30,6 +80,25 @@ export default function App() {
       nodes: tpl.nodes.map((n) => ({ ...n })),
       edges: tpl.edges.map((e) => ({ ...e }))
     });
+    setPendingSelectId(null);
+    setView("studio");
+  }
+
+  function addConnectorToStudio(integrationId) {
+    const connectorId = INTEGRATION_TO_CONNECTOR[integrationId] || integrationId;
+    const item = CONNECTORS.find((c) => c.id === connectorId) || CONNECTORS[0];
+    const id = `n${Date.now().toString(36).slice(-4)}${flow.nodes.length + 1}`;
+    const node = {
+      id,
+      type: item.id,
+      title: item.title,
+      category: item.category,
+      x: 80 + (flow.nodes.length % 4) * 56,
+      y: 100 + (flow.nodes.length % 3) * 70,
+      config: item.config
+    };
+    setFlow((prev) => ({ ...prev, nodes: [...prev.nodes, node] }));
+    setPendingSelectId(id);
     setView("studio");
   }
 
@@ -43,22 +112,62 @@ export default function App() {
     URL.revokeObjectURL(url);
   }
 
-  async function runWorkflow() {
-    setRunStatus("Running");
-    setRunLogs("Dispatching workflow to background Gemini CLI agent...");
+  async function handleImportFile(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!Array.isArray(parsed?.nodes) || !Array.isArray(parsed?.edges)) {
+        throw new Error("JSON must contain nodes[] and edges[] arrays.");
+      }
+      setFlow({ nodes: parsed.nodes, edges: parsed.edges });
+      setRunStatus("Imported");
+      setRunLogs(`Imported workflow (${parsed.nodes.length} nodes, ${parsed.edges.length} edges).`);
+    } catch (err) {
+      setRunStatus("Error");
+      setRunLogs(`Import failed: ${err.message}`);
+    } finally {
+      e.target.value = "";
+    }
+  }
+
+  async function executeWorkflow({ dryRun = false } = {}) {
+    setRunStatus(dryRun ? "Simulating" : "Running");
+    setRunLogs(
+      dryRun
+        ? "Running dry-run simulation across workflow nodes..."
+        : "Dispatching workflow to background Gemini CLI agent..."
+    );
     try {
       const res = await fetch("/api/agent/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ workflow: flow })
+        body: JSON.stringify({ workflow: flow, dryRun, input: runInput })
       });
       const data = await res.json();
-      setRunStatus(data.status || "Done");
+      if (!res.ok) {
+        setRunStatus("Invalid");
+        setRunLogs(data.error || "Workflow validation failed.");
+        return;
+      }
+      setRunStatus(dryRun ? "Dry-run OK" : data.status || "Done");
       setRunLogs(data.logs?.join("\n") || JSON.stringify(data, null, 2));
+      refreshJobs();
     } catch (err) {
       setRunStatus("Error");
       setRunLogs(`Execution failed: ${err.message}`);
     }
+  }
+
+  function toggleTheme() {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    fetch("/api/settings", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ theme: next })
+    }).catch(() => {});
   }
 
   return (
@@ -101,17 +210,42 @@ export default function App() {
                   <option value="linkedin">LinkedIn and Sheets tracker</option>
                   <option value="browser">Browser and Instagram sync</option>
                 </select>
+                <input
+                  ref={importInputRef}
+                  type="file"
+                  accept="application/json,.json"
+                  style={{ display: "none" }}
+                  onChange={handleImportFile}
+                />
+                <button
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => importInputRef.current?.click()}
+                  type="button"
+                >
+                  <Upload size={14} /> Import
+                </button>
                 <button className="btn btn-ghost btn-sm" onClick={exportJson} type="button">
                   <Download size={14} /> Export
                 </button>
-                <button className="btn btn-primary btn-sm" onClick={runWorkflow} type="button">
+                <button
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => executeWorkflow({ dryRun: true })}
+                  type="button"
+                >
+                  <FlaskConical size={14} /> Dry run
+                </button>
+                <button
+                  className="btn btn-primary btn-sm"
+                  onClick={() => executeWorkflow({ dryRun: false })}
+                  type="button"
+                >
                   <Play size={14} /> Run agent
                 </button>
               </div>
             )}
             <button
               className="theme-toggle"
-              onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+              onClick={toggleTheme}
               title="Toggle light/dark theme"
               aria-label="Toggle theme"
               type="button"
@@ -133,17 +267,22 @@ export default function App() {
         <StudioView
           flow={flow}
           setFlow={setFlow}
+          runInput={runInput}
+          setRunInput={setRunInput}
           runStatus={runStatus}
           runLogs={runLogs}
+          jobHistory={jobHistory}
+          onClearHistory={clearHistory}
+          initialSelectedId={pendingSelectId}
         />
       )}
       {view === "connectors" && (
-        <ConnectorsView onUseInStudio={() => setView("studio")} />
+        <ConnectorsView onUseInStudio={addConnectorToStudio} />
       )}
       {view === "settings" && (
         <SettingsView
           theme={theme}
-          onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+          onToggleTheme={toggleTheme}
         />
       )}
     </>

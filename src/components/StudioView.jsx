@@ -1,19 +1,40 @@
-import React, { useRef, useState } from "react";
-import { Minus, Plus, Trash2 } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Copy, Minus, Plus, Trash2 } from "lucide-react";
 import { CONNECTORS } from "../data/catalog.js";
+import { validateFlowClient } from "../utils/workflow.js";
 
-export default function StudioView({ flow, setFlow, runStatus, runLogs }) {
+const CATEGORIES = ["trigger", "ai", "control", "suite", "media", "dev", "action"];
+
+export default function StudioView({
+  flow,
+  setFlow,
+  runInput,
+  setRunInput,
+  runStatus,
+  runLogs,
+  jobHistory = [],
+  onClearHistory,
+  initialSelectedId = null
+}) {
   const [sidebarTab, setSidebarTab] = useState("connectors");
+  const [consoleTab, setConsoleTab] = useState("output");
   const [connectorFilter, setConnectorFilter] = useState("");
   const [skillQuery, setSkillQuery] = useState("");
   const [skillResults, setSkillResults] = useState([]);
   const [skillSearching, setSkillSearching] = useState(false);
-  const [selectedId, setSelectedId] = useState(null);
+  const [selectedId, setSelectedId] = useState(initialSelectedId);
   const [pendingFromId, setPendingFromId] = useState(null);
   const [zoom, setZoom] = useState(1);
   const stageRef = useRef(null);
 
+  useEffect(() => {
+    if (initialSelectedId) {
+      setSelectedId(initialSelectedId);
+    }
+  }, [initialSelectedId]);
+
   const selectedNode = flow.nodes.find((n) => n.id === selectedId) || null;
+  const validation = validateFlowClient(flow);
 
   function addNode(item, pos) {
     const id = `n${Date.now().toString(36).slice(-4)}${flow.nodes.length + 1}`;
@@ -80,12 +101,32 @@ export default function StudioView({ flow, setFlow, runStatus, runLogs }) {
     setPendingFromId(null);
   }
 
+  function removeEdge(from, to) {
+    setFlow((prev) => ({
+      ...prev,
+      edges: prev.edges.filter((edge) => !(edge.from === from && edge.to === to))
+    }));
+  }
+
   function updateSelected(patch) {
     if (!selectedId) return;
     setFlow((prev) => ({
       ...prev,
       nodes: prev.nodes.map((n) => (n.id === selectedId ? { ...n, ...patch } : n))
     }));
+  }
+
+  function duplicateSelected() {
+    if (!selectedNode) return;
+    addNode(
+      {
+        id: selectedNode.type,
+        title: `${selectedNode.title} copy`,
+        category: selectedNode.category,
+        config: selectedNode.config
+      },
+      { x: selectedNode.x + 36, y: selectedNode.y + 42 }
+    );
   }
 
   function deleteSelected() {
@@ -207,10 +248,16 @@ export default function StudioView({ flow, setFlow, runStatus, runLogs }) {
 
       <section className="canvas-wrapper">
         <div className="canvas-toolbar">
-          <span className="num">{flow.nodes.length} nodes / {flow.edges.length} connections</span>
+          <div className="toolbar-actions">
+            <span className="num">{flow.nodes.length} nodes / {flow.edges.length} connections</span>
+            <span className={validation.valid ? "signal-matched" : "signal-open"} title={validation.errors.join("; ")}>
+              {validation.valid ? "Valid graph" : validation.errors[0]}
+            </span>
+          </div>
           <div className="toolbar-actions">
             <button
               className="btn btn-ghost btn-sm"
+              aria-label="Zoom out"
               onClick={() => setZoom((z) => Math.max(0.6, Number((z - 0.1).toFixed(2))))}
               type="button"
             >
@@ -219,6 +266,7 @@ export default function StudioView({ flow, setFlow, runStatus, runLogs }) {
             <span className="num">{Math.round(zoom * 100)}%</span>
             <button
               className="btn btn-ghost btn-sm"
+              aria-label="Zoom in"
               onClick={() => setZoom((z) => Math.min(1.5, Number((z + 0.1).toFixed(2))))}
               type="button"
             >
@@ -259,8 +307,12 @@ export default function StudioView({ flow, setFlow, runStatus, runLogs }) {
                   d={`M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`}
                   fill="none"
                   stroke="var(--color-accent)"
-                  strokeWidth="1.8"
-                />
+                  strokeWidth="2"
+                  style={{ pointerEvents: "stroke", cursor: "pointer" }}
+                  onClick={() => removeEdge(edge.from, edge.to)}
+                >
+                  <title>Click wire to disconnect</title>
+                </path>
               );
             })}
           </svg>
@@ -303,7 +355,7 @@ export default function StudioView({ flow, setFlow, runStatus, runLogs }) {
           <h3>Node inspector</h3>
           {!selectedNode ? (
             <div className="muted-note">
-              Select a node on the canvas to configure its prompt, model, or connector settings.
+              Select a node on the canvas to configure its prompt, category, or connector settings.
             </div>
           ) : (
             <div>
@@ -318,30 +370,89 @@ export default function StudioView({ flow, setFlow, runStatus, runLogs }) {
               </label>
               <label className="field">
                 <span>Category</span>
-                <input type="text" className="input" value={selectedNode.category} readOnly />
+                <select
+                  className="input"
+                  value={selectedNode.category}
+                  onChange={(e) => updateSelected({ category: e.target.value })}
+                >
+                  {CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>{cat}</option>
+                  ))}
+                </select>
               </label>
               <label className="field">
-                <span>Prompt / configuration</span>
+                <span>Prompt / configuration (supports {"{{input}}"} & {"{{prev.output}}"})</span>
                 <textarea
                   className="input textarea"
-                  rows={5}
+                  rows={4}
                   value={selectedNode.config}
                   onChange={(e) => updateSelected({ config: e.target.value })}
                 />
               </label>
-              <button className="btn btn-danger btn-sm" onClick={deleteSelected} type="button">
-                <Trash2 size={13} /> Delete node
-              </button>
+              <div style={{ display: "flex", gap: 8 }}>
+                <button className="btn btn-ghost btn-sm" onClick={duplicateSelected} type="button">
+                  <Copy size={13} /> Duplicate
+                </button>
+                <button className="btn btn-danger btn-sm" onClick={deleteSelected} type="button">
+                  <Trash2 size={13} /> Delete
+                </button>
+              </div>
             </div>
           )}
         </div>
 
         <div className="console-section">
+          <label className="field">
+            <span>Workflow input ({"{{input}}"})</span>
+            <input
+              type="text"
+              className="input"
+              placeholder="Optional topic or seed input..."
+              value={runInput}
+              onChange={(e) => setRunInput(e.target.value)}
+            />
+          </label>
           <div className="console-header">
-            <h3>Agent console</h3>
+            <div className="ruled-tabs" style={{ marginBottom: 0, borderBottom: 0 }}>
+              <button
+                className={`tab-btn ${consoleTab === "output" ? "active" : ""}`}
+                onClick={() => setConsoleTab("output")}
+                type="button"
+              >
+                Console
+              </button>
+              <button
+                className={`tab-btn ${consoleTab === "history" ? "active" : ""}`}
+                onClick={() => setConsoleTab("history")}
+                type="button"
+              >
+                History ({jobHistory.length})
+              </button>
+            </div>
             <span className="signal-open">{runStatus}</span>
           </div>
-          <pre className="run-logs">{runLogs}</pre>
+          {consoleTab === "output" ? (
+            <pre className="run-logs">{runLogs}</pre>
+          ) : (
+            <div className="run-logs">
+              {jobHistory.length === 0 ? (
+                <span className="muted-note">No saved runs yet. Click Dry run or Run agent.</span>
+              ) : (
+                <>
+                  {jobHistory.map((job) => (
+                    <div key={job.id} style={{ paddingBottom: 8, marginBottom: 8, borderBottom: "1px solid var(--color-rule)" }}>
+                      <strong>#{job.id}</strong> · {job.dryRun ? "dry-run" : "live"} · {job.status} ({job.nodeCount || "?"} nodes)
+                    </div>
+                  ))}
+                  {onClearHistory && (
+                    <button className="btn btn-ghost btn-sm" onClick={onClearHistory} type="button">
+                      Clear history
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          )}
         </div>
       </aside>
     </main>

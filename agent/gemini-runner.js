@@ -1,9 +1,19 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { validateWorkflow } from "./validator.js";
+import { interpolatePrompt } from "./template-vars.js";
+import { saveRunRecord, listRunRecords, clearRunRecords } from "./history-store.js";
+import { loadSettings } from "./settings-store.js";
+import { formatLinkedInPost } from "./connectors/linkedin.js";
+import { buildYouTubeMetadata } from "./connectors/youtube.js";
+import { buildInstagramPost } from "./connectors/instagram.js";
+import { buildSheetsAppendRequest, buildGmailDraft } from "./connectors/google-workspace.js";
+import { buildCdpEndpoint } from "./control/browser-cdp.js";
+import { evaluateDesktopAction } from "./control/computer-use.js";
 
 const jobs = new Map();
 
-function sortNodes(nodes = [], edges = []) {
+export function sortNodes(nodes = [], edges = []) {
   const inDegree = new Map(nodes.map((n) => [n.id, 0]));
   for (const e of edges) {
     if (inDegree.has(e.to)) inDegree.set(e.to, inDegree.get(e.to) + 1);
@@ -35,9 +45,11 @@ function sortNodes(nodes = [], edges = []) {
   return ordered;
 }
 
-function invokeGeminiCli(prompt) {
+function invokeGeminiCli(prompt, binary = "gemini") {
   return new Promise((resolve) => {
-    const cmd = process.platform === "win32" ? "gemini.cmd" : "gemini";
+    const cmd = process.platform === "win32" && !binary.endsWith(".cmd") && binary === "gemini"
+      ? "gemini.cmd"
+      : binary;
     const child = spawn(cmd, ["-p", prompt], {
       stdio: ["ignore", "pipe", "pipe"],
       shell: process.platform === "win32"
@@ -85,31 +97,143 @@ function invokeGeminiCli(prompt) {
   });
 }
 
-export async function runWorkflowJob(workflow) {
-  const jobId = randomUUID().slice(0, 8);
-  const orderedNodes = sortNodes(workflow?.nodes || [], workflow?.edges || []);
-  const logs = [`[job:${jobId}] Starting workflow with ${orderedNodes.length} node(s)...`];
+export function buildConnectorPayload(node, resolvedConfig, prevOutput) {
+  const topic = prevOutput || node.title || "NexusFlow automation";
+  switch (node.type) {
+    case "linkedin-post":
+      return formatLinkedInPost({
+        topic: node.title,
+        takeaways: [resolvedConfig || topic],
+        cta: "Built with NexusFlow"
+      });
+    case "youtube-studio":
+      return buildYouTubeMetadata({
+        title: node.title,
+        summary: resolvedConfig || topic,
+        tags: ["automation", "ai", "nexusflow"]
+      });
+    case "instagram-publish":
+      return buildInstagramPost({
+        caption: resolvedConfig || topic,
+        hashtags: ["automation", "aiagents"],
+        mediaType: resolvedConfig.includes("reel") ? "reel" : "carousel"
+      });
+    case "google-workspace":
+      if (resolvedConfig.toLowerCase().includes("gmail")) {
+        return buildGmailDraft({ to: "team@example.com", subject: node.title, body: resolvedConfig || topic });
+      }
+      return buildSheetsAppendRequest({
+        spreadsheetId: "active-sheet",
+        range: "Topics!A2:C10",
+        values: [[node.title, resolvedConfig || topic]]
+      });
+    default:
+      return null;
+  }
+}
 
-  const job = { id: jobId, status: "running", startedAt: new Date().toISOString(), logs };
+export async function runWorkflowJob(workflow, options = {}) {
+  const validation = validateWorkflow(workflow);
+  if (!validation.valid) {
+    const err = new Error(validation.errors.join("; "));
+    err.validation = validation;
+    throw err;
+  }
+
+  const dryRun = Boolean(options.dryRun);
+  const initialInput = options.input ?? "";
+  const settings = loadSettings();
+  const jobId = randomUUID().slice(0, 8);
+  const orderedNodes = sortNodes(workflow.nodes, workflow.edges || []);
+  const logs = [
+    `[job:${jobId}] Starting ${dryRun ? "dry-run " : ""}workflow with ${orderedNodes.length} node(s)...`
+  ];
+
+  const job = {
+    id: jobId,
+    dryRun,
+    status: "running",
+    startedAt: new Date().toISOString(),
+    steps: [],
+    logs
+  };
   jobs.set(jobId, job);
 
+  const context = { input: initialInput, prev: { output: initialInput }, node: {} };
+
   for (const node of orderedNodes) {
+    const resolvedConfig = interpolatePrompt(node.config || "", context);
     logs.push(`[node:${node.id}] (${node.category}) ${node.title}`);
+
+    let stepOutput = resolvedConfig || node.title;
+    let stepStatus = "ok";
+
     if (node.type === "gemini-cli" || node.category === "ai") {
-      const prompt = `Task: ${node.title}\nConfiguration: ${node.config || "Execute step"}`;
-      const result = await invokeGeminiCli(prompt);
-      logs.push(`  -> Gemini CLI (${result.reason}): ${result.output.slice(0, 280)}`);
+      const prompt = `Task: ${node.title}\nConfiguration: ${resolvedConfig || "Execute step"}`;
+      if (dryRun) {
+        stepOutput = `[dry-run] Simulated Gemini CLI (${settings.geminiBinary}) for "${node.title}": ${resolvedConfig || "ok"}`;
+        logs.push(`  -> ${stepOutput}`);
+      } else {
+        const result = await invokeGeminiCli(prompt, settings.geminiBinary);
+        stepOutput = result.output;
+        stepStatus = result.ok ? "ok" : result.reason;
+        logs.push(`  -> Gemini CLI (${result.reason}): ${result.output.slice(0, 280)}`);
+      }
+    } else if (node.type === "browser-use") {
+      const endpoint = buildCdpEndpoint(settings.cdpPort);
+      stepOutput = `Browser Use target ${endpoint} (${resolvedConfig || "ready"})`;
+      logs.push(`  -> ${stepOutput}`);
+    } else if (node.type === "computer-use") {
+      const policy = evaluateDesktopAction(
+        { type: resolvedConfig.split(/[:\s]/)[0] || "inspect" },
+        { requireConfirmation: settings.confirmDesktop }
+      );
+      stepStatus = policy.allowed ? "ok" : "blocked";
+      stepOutput = policy.allowed
+        ? `Computer Use allowed (confirm=${policy.needsConfirmation})`
+        : `Blocked: ${policy.reason}`;
+      logs.push(`  -> ${stepOutput}`);
     } else {
-      logs.push(`  -> Configured: ${node.config || "default"}`);
+      const payload = buildConnectorPayload(node, resolvedConfig, context.prev.output);
+      if (payload !== null) {
+        stepOutput = typeof payload === "string" ? payload : JSON.stringify(payload);
+        logs.push(`  -> Connector payload: ${stepOutput.slice(0, 240)}`);
+      } else {
+        logs.push(`  -> Configured: ${resolvedConfig || "default"}`);
+      }
     }
+
+    context.prev = { output: stepOutput, id: node.id, title: node.title };
+    context.node[node.id] = { output: stepOutput, status: stepStatus };
+    job.steps.push({ id: node.id, title: node.title, category: node.category, status: stepStatus, output: stepOutput });
   }
 
   job.status = "completed";
   job.finishedAt = new Date().toISOString();
   logs.push(`[job:${jobId}] Workflow finished.`);
+
+  if (!options.skipHistory) {
+    saveRunRecord({
+      id: job.id,
+      dryRun: job.dryRun,
+      status: job.status,
+      nodeCount: orderedNodes.length,
+      startedAt: job.startedAt,
+      finishedAt: job.finishedAt,
+      logs: job.logs
+    });
+  }
+
   return job;
 }
 
 export function listJobs() {
+  const persisted = listRunRecords(20);
+  if (persisted.length > 0) return persisted;
   return Array.from(jobs.values()).slice(-20).reverse();
+}
+
+export function clearJobs() {
+  jobs.clear();
+  clearRunRecords();
 }
