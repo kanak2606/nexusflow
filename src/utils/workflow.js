@@ -1,3 +1,5 @@
+import { EXTRA_INTEGRATION_MAP } from "../data/extensions/index.js";
+
 export function validateFlowClient(flow = {}) {
   const nodes = Array.isArray(flow.nodes) ? flow.nodes : [];
   const edges = Array.isArray(flow.edges) ? flow.edges : [];
@@ -55,5 +57,6 @@ export const INTEGRATION_TO_CONNECTOR = {
   github: "github-skill",
   browser: "browser-use",
   computer: "computer-use",
-  gemini: "gemini-cli"
+  gemini: "gemini-cli",
+  ...EXTRA_INTEGRATION_MAP
 };
