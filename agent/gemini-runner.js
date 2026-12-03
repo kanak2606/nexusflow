@@ -169,7 +169,17 @@ export async function runWorkflowJob(workflow, options = {}) {
     let stepOutput = resolvedConfig || node.title;
     let stepStatus = "ok";
 
-    if (node.type === "gemini-cli" || node.category === "ai") {
+    const extResult = await runExtensionProcessor(node.type, {
+      node,
+      config: resolvedConfig,
+      input: initialInput,
+      prevOutput: context.prev.output
+    });
+
+    if (extResult !== null && extResult !== undefined) {
+      stepOutput = typeof extResult === "string" ? extResult : JSON.stringify(extResult);
+      logs.push(`  -> Processor (${node.type}): ${stepOutput.slice(0, 240)}`);
+    } else if (node.type === "gemini-cli" || node.category === "ai") {
       const prompt = `Task: ${node.title}\nConfiguration: ${resolvedConfig || "Execute step"}`;
       if (dryRun) {
         stepOutput = `[dry-run] Simulated Gemini CLI (${settings.geminiBinary}) for "${node.title}": ${resolvedConfig || "ok"}`;
@@ -198,23 +208,12 @@ export async function runWorkflowJob(workflow, options = {}) {
         : `Blocked: ${finalVerdict.reason}`;
       logs.push(`  -> ${stepOutput}`);
     } else {
-      const extResult = await runExtensionProcessor(node.type, {
-        node,
-        config: resolvedConfig,
-        input: initialInput,
-        prevOutput: context.prev.output
-      });
-      if (extResult !== null && extResult !== undefined) {
-        stepOutput = typeof extResult === "string" ? extResult : JSON.stringify(extResult);
-        logs.push(`  -> Processor (${node.type}): ${stepOutput.slice(0, 240)}`);
+      const payload = buildConnectorPayload(node, resolvedConfig, context.prev.output);
+      if (payload !== null) {
+        stepOutput = typeof payload === "string" ? payload : JSON.stringify(payload);
+        logs.push(`  -> Connector payload: ${stepOutput.slice(0, 240)}`);
       } else {
-        const payload = buildConnectorPayload(node, resolvedConfig, context.prev.output);
-        if (payload !== null) {
-          stepOutput = typeof payload === "string" ? payload : JSON.stringify(payload);
-          logs.push(`  -> Connector payload: ${stepOutput.slice(0, 240)}`);
-        } else {
-          logs.push(`  -> Configured: ${resolvedConfig || "default"}`);
-        }
+        logs.push(`  -> Configured: ${resolvedConfig || "default"}`);
       }
     }
 
