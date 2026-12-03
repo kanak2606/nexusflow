@@ -22,6 +22,7 @@ export default function StudioView({
   const [skillQuery, setSkillQuery] = useState("");
   const [skillResults, setSkillResults] = useState([]);
   const [skillSearching, setSkillSearching] = useState(false);
+  const [inspectedSkill, setInspectedSkill] = useState(null);
   const [selectedId, setSelectedId] = useState(initialSelectedId);
   const [pendingFromId, setPendingFromId] = useState(null);
   const [zoom, setZoom] = useState(1);
@@ -236,12 +237,31 @@ export default function StudioView({
                       })
                     }
                   >
-                    <strong>{skill.name}</strong>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
+                      <strong>{skill.name}</strong>
+                      <button
+                        className="btn btn-ghost btn-sm"
+                        type="button"
+                        onClick={async (e) => {
+                          e.stopPropagation();
+                          const res = await fetch(`/api/skills/inspect?name=${encodeURIComponent(skill.name)}`);
+                          if (res.ok) setInspectedSkill(await res.json());
+                        }}
+                      >
+                        Inspect
+                      </button>
+                    </div>
                     <small>{skill.source}, {skill.description}</small>
                   </div>
                 ))
               )}
             </div>
+            {inspectedSkill && (
+              <div className="run-logs" style={{ marginTop: 8 }}>
+                <strong>{inspectedSkill.name}</strong>
+                <div>{inspectedSkill.description}</div>
+              </div>
+            )}
           </div>
         )}
       </aside>

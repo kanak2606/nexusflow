@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { runWorkflowJob, listJobs, clearJobs } from "./agent/gemini-runner.js";
 import { searchSkills } from "./agent/skill-sync.js";
+import { inspectSkillByName } from "./agent/skill-parser.js";
 import { validateWorkflow } from "./agent/validator.js";
 import { loadSettings, saveSettings } from "./agent/settings-store.js";
 import { checkChromeCdp, buildCdpEndpoint } from "./agent/control/browser-cdp.js";
@@ -121,6 +122,12 @@ export function createAppServer({ publicDir = DEFAULT_PUBLIC_DIR, settingsPath }
 
     if (url.pathname === "/api/health" && req.method === "GET") {
       return sendJson(res, 200, { ok: true, service: "nexusflow" });
+    }
+
+    if (url.pathname === "/api/skills/inspect" && req.method === "GET") {
+      const name = url.searchParams.get("name") || "";
+      const info = inspectSkillByName(name);
+      return info ? sendJson(res, 200, info) : sendJson(res, 400, { error: "Skill name required" });
     }
 
     if (url.pathname === "/api/skills/search" && req.method === "GET") {
