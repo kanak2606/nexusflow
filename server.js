@@ -6,6 +6,7 @@ import { runWorkflowJob, listJobs, clearJobs } from "./agent/gemini-runner.js";
 import { searchSkills } from "./agent/skill-sync.js";
 import { inspectSkillByName } from "./agent/skill-parser.js";
 import { validateWorkflow } from "./agent/validator.js";
+import { createRateLimiter } from "./agent/rate-limiter.js";
 import { loadSettings, saveSettings } from "./agent/settings-store.js";
 import { checkChromeCdp, buildCdpEndpoint } from "./agent/control/browser-cdp.js";
 import { evaluateDesktopAction } from "./agent/control/computer-use.js";
@@ -116,7 +117,8 @@ async function previewConnector(connectorId, params = {}) {
   }
 }
 
-export function createAppServer({ publicDir = DEFAULT_PUBLIC_DIR, settingsPath } = {}) {
+export function createAppServer({ publicDir = DEFAULT_PUBLIC_DIR, settingsPath, maxRunsPerMinute = 60 } = {}) {
+  const runLimiter = createRateLimiter({ maxPerMinute: maxRunsPerMinute });
   return http.createServer(async (req, res) => {
     const url = new URL(req.url || "/", `http://localhost:${PORT}`);
 
@@ -186,6 +188,10 @@ export function createAppServer({ publicDir = DEFAULT_PUBLIC_DIR, settingsPath }
     }
 
     if (url.pathname === "/api/agent/run" && req.method === "POST") {
+      const limit = runLimiter();
+      if (!limit.allowed) {
+        return sendJson(res, 429, { error: "Rate limit exceeded. Try again shortly." });
+      }
       try {
         const body = await readBody(req);
         const job = await runWorkflowJob(body.workflow || {}, {
