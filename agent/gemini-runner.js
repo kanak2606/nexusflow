@@ -10,6 +10,7 @@ import { buildInstagramPost } from "./connectors/instagram.js";
 import { buildSheetsAppendRequest, buildGmailDraft } from "./connectors/google-workspace.js";
 import { buildCdpEndpoint } from "./control/browser-cdp.js";
 import { evaluateDesktopAction } from "./control/computer-use.js";
+import { runExtensionProcessor, evaluateExtensionGuards } from "./extensions/registry.js";
 
 const jobs = new Map();
 
@@ -184,22 +185,36 @@ export async function runWorkflowJob(workflow, options = {}) {
       stepOutput = `Browser Use target ${endpoint} (${resolvedConfig || "ready"})`;
       logs.push(`  -> ${stepOutput}`);
     } else if (node.type === "computer-use") {
+      const actionObj = { type: resolvedConfig.split(/[:\s]/)[0] || "inspect", raw: resolvedConfig };
       const policy = evaluateDesktopAction(
-        { type: resolvedConfig.split(/[:\s]/)[0] || "inspect" },
+        actionObj,
         { requireConfirmation: settings.confirmDesktop }
       );
-      stepStatus = policy.allowed ? "ok" : "blocked";
-      stepOutput = policy.allowed
+      const extGuard = policy.allowed ? await evaluateExtensionGuards(actionObj, { settings, node }) : policy;
+      const finalVerdict = extGuard.allowed ? policy : extGuard;
+      stepStatus = finalVerdict.allowed ? "ok" : "blocked";
+      stepOutput = finalVerdict.allowed
         ? `Computer Use allowed (confirm=${policy.needsConfirmation})`
-        : `Blocked: ${policy.reason}`;
+        : `Blocked: ${finalVerdict.reason}`;
       logs.push(`  -> ${stepOutput}`);
     } else {
-      const payload = buildConnectorPayload(node, resolvedConfig, context.prev.output);
-      if (payload !== null) {
-        stepOutput = typeof payload === "string" ? payload : JSON.stringify(payload);
-        logs.push(`  -> Connector payload: ${stepOutput.slice(0, 240)}`);
+      const extResult = await runExtensionProcessor(node.type, {
+        node,
+        config: resolvedConfig,
+        input: initialInput,
+        prevOutput: context.prev.output
+      });
+      if (extResult !== null && extResult !== undefined) {
+        stepOutput = typeof extResult === "string" ? extResult : JSON.stringify(extResult);
+        logs.push(`  -> Processor (${node.type}): ${stepOutput.slice(0, 240)}`);
       } else {
-        logs.push(`  -> Configured: ${resolvedConfig || "default"}`);
+        const payload = buildConnectorPayload(node, resolvedConfig, context.prev.output);
+        if (payload !== null) {
+          stepOutput = typeof payload === "string" ? payload : JSON.stringify(payload);
+          logs.push(`  -> Connector payload: ${stepOutput.slice(0, 240)}`);
+        } else {
+          logs.push(`  -> Configured: ${resolvedConfig || "default"}`);
+        }
       }
     }
 

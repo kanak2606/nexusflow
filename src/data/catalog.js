@@ -1,4 +1,6 @@
-export const CONNECTORS = [
+import { EXTRA_CONNECTORS, EXTRA_INTEGRATIONS, EXTRA_TEMPLATES } from "./extensions/index.js";
+
+const BASE_CONNECTORS = [
   { id: "cron-trigger", title: "Schedule Trigger", category: "trigger", desc: "Run on cron interval or laptop logon", config: "cron: 0 9 * * *" },
   { id: "gemini-cli", title: "Gemini CLI Worker", category: "ai", desc: "Background Gemini CLI reasoning and code agent", config: "Analyze input and produce structured output." },
   { id: "github-skill", title: "GitHub Skill Node", category: "ai", desc: "Execute a synced SKILL.md workflow", config: "skill: readme-auto-update" },
@@ -12,7 +14,7 @@ export const CONNECTORS = [
   { id: "webhook", title: "HTTP Webhook", category: "dev", desc: "Send JSON payload to an external endpoint", config: "POST https://example.com/hook" }
 ];
 
-export const INTEGRATIONS = [
+const BASE_INTEGRATIONS = [
   { id: "gsuite", name: "Google Workspace", group: "Productivity", status: "Ready", summary: "Read Gmail threads, draft replies, update Sheets rows, and generate Docs or Calendar events." },
   { id: "youtube", name: "YouTube Studio", group: "Media", status: "Ready", summary: "Trend discovery, faceless script generation, SEO tags, thumbnail frames, and scheduled uploads." },
   { id: "instagram", name: "Instagram", group: "Media", status: "Browser-assisted", summary: "Caption writing, hashtag curation, and Reel or carousel staging via Graph API or Chrome." },
@@ -23,7 +25,7 @@ export const INTEGRATIONS = [
   { id: "gemini", name: "Gemini CLI", group: "Runtime", status: "Background", summary: "Non-blocking local CLI worker for deep synthesis, code edits, and multi-step orchestration." }
 ];
 
-export const TEMPLATES = {
+const BASE_TEMPLATES = {
   youtube: {
     name: "YouTube Faceless Studio",
     nodes: [
@@ -61,3 +63,7 @@ export const TEMPLATES = {
     ]
   }
 };
+
+export const CONNECTORS = [...BASE_CONNECTORS, ...EXTRA_CONNECTORS];
+export const INTEGRATIONS = [...BASE_INTEGRATIONS, ...EXTRA_INTEGRATIONS];
+export const TEMPLATES = { ...BASE_TEMPLATES, ...EXTRA_TEMPLATES };

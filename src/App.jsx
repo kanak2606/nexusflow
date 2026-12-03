@@ -206,9 +206,9 @@ export default function App() {
                   onChange={(e) => e.target.value && loadTemplate(e.target.value)}
                 >
                   <option value="">Load blueprint...</option>
-                  <option value="youtube">YouTube faceless studio</option>
-                  <option value="linkedin">LinkedIn and Sheets tracker</option>
-                  <option value="browser">Browser and Instagram sync</option>
+                  {Object.entries(TEMPLATES).map(([key, tpl]) => (
+                    <option key={key} value={key}>{tpl.name}</option>
+                  ))}
                 </select>
                 <input
                   ref={importInputRef}

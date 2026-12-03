@@ -12,6 +12,7 @@ import { formatLinkedInPost } from "./agent/connectors/linkedin.js";
 import { buildYouTubeMetadata } from "./agent/connectors/youtube.js";
 import { buildInstagramPost } from "./agent/connectors/instagram.js";
 import { buildSheetsAppendRequest, buildGmailDraft } from "./agent/connectors/google-workspace.js";
+import { runExtensionPreview, listExtensionCatalog } from "./agent/extensions/registry.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.join(__dirname, "dist");
@@ -49,7 +50,9 @@ function readBody(req) {
   });
 }
 
-function previewConnector(connectorId, params = {}) {
+async function previewConnector(connectorId, params = {}) {
+  const extPreview = await runExtensionPreview(connectorId, params);
+  if (extPreview) return extPreview;
   switch (connectorId) {
     case "linkedin":
       return {
@@ -156,10 +159,14 @@ export function createAppServer({ publicDir = DEFAULT_PUBLIC_DIR, settingsPath }
     if (url.pathname === "/api/connectors/preview" && req.method === "POST") {
       try {
         const body = await readBody(req);
-        return sendJson(res, 200, previewConnector(body.connectorId, body.params));
+        return sendJson(res, 200, await previewConnector(body.connectorId, body.params));
       } catch (err) {
         return sendJson(res, 400, { error: err.message });
       }
+    }
+
+    if (url.pathname === "/api/extensions" && req.method === "GET") {
+      return sendJson(res, 200, { extensions: await listExtensionCatalog() });
     }
 
     if (url.pathname === "/api/agent/jobs" && req.method === "GET") {
