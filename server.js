@@ -18,6 +18,7 @@ import { splitScriptIntoScenes } from "./agent/connectors/youtube-scenes.js";
 import { buildInstagramPost } from "./agent/connectors/instagram.js";
 import { buildSheetsAppendRequest, buildGmailDraft } from "./agent/connectors/google-workspace.js";
 import { workflowToMarkdown } from "./agent/connectors/markdown-export.js";
+import { sendWebhook } from "./agent/connectors/webhook.js";
 import { runExtensionPreview, listExtensionCatalog } from "./agent/extensions/registry.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -187,6 +188,16 @@ export function createAppServer({ publicDir = DEFAULT_PUBLIC_DIR, settingsPath, 
       const port = url.searchParams.get("port") || loadSettings(settingsPath).cdpPort;
       const status = await checkChromeCdp(port);
       return sendJson(res, 200, { endpoint: buildCdpEndpoint(port), ...status });
+    }
+
+    if (url.pathname === "/api/connectors/webhook/test" && req.method === "POST") {
+      try {
+        const body = await readBody(req);
+        const result = await sendWebhook(body.url || "https://example.com/hook", body.payload || { source: "nexusflow" }, { dryRun: body.dryRun !== false });
+        return sendJson(res, result.ok ? 200 : 400, result);
+      } catch (err) {
+        return sendJson(res, 400, { error: err.message });
+      }
     }
 
     if (url.pathname === "/api/connectors/preview" && req.method === "POST") {
