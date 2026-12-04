@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Copy, Minus, Plus, Trash2 } from "lucide-react";
+import { Copy, Minus, Plus, Redo2, Trash2, Undo2 } from "lucide-react";
+import { createHistoryState, pushHistory, undoHistory, redoHistory } from "../utils/history-stack.js";
 import { CONNECTORS } from "../data/catalog.js";
 import { validateFlowClient } from "../utils/workflow.js";
 
@@ -26,6 +27,33 @@ export default function StudioView({
   const [selectedId, setSelectedId] = useState(initialSelectedId);
   const [pendingFromId, setPendingFromId] = useState(null);
   const [zoom, setZoom] = useState(1);
+  const [history, setHistory] = useState(() => createHistoryState(flow));
+
+  function commitFlowChange(nextOrUpdater) {
+    setFlow((prev) => {
+      const next = typeof nextOrUpdater === "function" ? nextOrUpdater(prev) : nextOrUpdater;
+      setHistory((h) => pushHistory(h, prev));
+      return next;
+    });
+  }
+
+  function handleUndo() {
+    setHistory((h) => {
+      if (h.past.length === 0) return h;
+      const prev = h.past[h.past.length - 1];
+      setFlow(prev);
+      return undoHistory(h);
+    });
+  }
+
+  function handleRedo() {
+    setHistory((h) => {
+      if (h.future.length === 0) return h;
+      const next = h.future[0];
+      setFlow(next);
+      return redoHistory(h);
+    });
+  }
   const stageRef = useRef(null);
 
   useEffect(() => {
@@ -48,7 +76,7 @@ export default function StudioView({
       y: pos?.y ?? 100 + (flow.nodes.length % 4) * 35,
       config: item.config || ""
     };
-    setFlow((prev) => ({ ...prev, nodes: [...prev.nodes, node] }));
+    commitFlowChange((prev) => ({ ...prev, nodes: [...prev.nodes, node] }));
     setSelectedId(id);
   }
 
@@ -132,7 +160,7 @@ export default function StudioView({
 
   function deleteSelected() {
     if (!selectedId) return;
-    setFlow((prev) => ({
+    commitFlowChange((prev) => ({
       nodes: prev.nodes.filter((n) => n.id !== selectedId),
       edges: prev.edges.filter((e) => e.from !== selectedId && e.to !== selectedId)
     }));
@@ -275,6 +303,12 @@ export default function StudioView({
             </span>
           </div>
           <div className="toolbar-actions">
+            <button className="btn btn-ghost btn-sm" aria-label="Undo" disabled={history.past.length === 0} onClick={handleUndo} type="button">
+              <Undo2 size={13} />
+            </button>
+            <button className="btn btn-ghost btn-sm" aria-label="Redo" disabled={history.future.length === 0} onClick={handleRedo} type="button">
+              <Redo2 size={13} />
+            </button>
             <button
               className="btn btn-ghost btn-sm"
               aria-label="Zoom out"
