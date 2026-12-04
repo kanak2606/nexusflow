@@ -6,6 +6,7 @@ export default function SettingsView({ theme, onToggleTheme }) {
   const [geminiBinary, setGeminiBinary] = useState("gemini");
   const [savedNotice, setSavedNotice] = useState("");
   const [cdpStatus, setCdpStatus] = useState("");
+  const [envKeys, setEnvKeys] = useState([]);
 
   useEffect(() => {
     fetch("/api/settings")
@@ -17,6 +18,7 @@ export default function SettingsView({ theme, onToggleTheme }) {
         if (data.geminiBinary) setGeminiBinary(data.geminiBinary);
       })
       .catch(() => {});
+    fetch("/api/settings/env").then((r) => (r.ok ? r.json() : null)).then((d) => d?.keys && setEnvKeys(d.keys)).catch(() => {});
   }, []);
 
   async function handleSave(e) {
@@ -133,7 +135,7 @@ export default function SettingsView({ theme, onToggleTheme }) {
               <strong>Google Workspace and social OAuth</strong>
               <span>Connect Gmail, Docs, Sheets, YouTube, LinkedIn, and Instagram credentials.</span>
             </div>
-            <span className="signal-open">Demo mode</span>
+            <span className="signal-open">{envKeys.length > 0 ? `${envKeys.length} .env keys` : "Demo mode"}</span>
           </div>
         </section>
 

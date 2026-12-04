@@ -9,6 +9,7 @@ import { validateCron } from "./agent/cron-helper.js";
 import { validateWorkflow } from "./agent/validator.js";
 import { createRateLimiter } from "./agent/rate-limiter.js";
 import { loadSettings, saveSettings } from "./agent/settings-store.js";
+import { summarizeEnvKeys } from "./agent/env-loader.js";
 import { checkChromeCdp, buildCdpEndpoint } from "./agent/control/browser-cdp.js";
 import { evaluateDesktopAction } from "./agent/control/computer-use.js";
 import { formatLinkedInPost } from "./agent/connectors/linkedin.js";
@@ -163,6 +164,10 @@ export function createAppServer({ publicDir = DEFAULT_PUBLIC_DIR, settingsPath, 
       } catch (err) {
         return sendJson(res, 400, { error: err.message });
       }
+    }
+
+    if (url.pathname === "/api/settings/env" && req.method === "GET") {
+      return sendJson(res, 200, { keys: summarizeEnvKeys() });
     }
 
     if (url.pathname === "/api/settings" && req.method === "GET") {
