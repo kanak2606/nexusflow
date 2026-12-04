@@ -5,6 +5,7 @@ import { CONNECTORS } from "../data/catalog.js";
 import { validateFlowClient } from "../utils/workflow.js";
 import { autoLayoutWorkflow } from "../utils/auto-layout.js";
 import { snapToGrid } from "../utils/grid.js";
+import { resolveStudioShortcut } from "../utils/shortcuts.js";
 
 const CATEGORIES = ["trigger", "ai", "control", "suite", "media", "dev", "action"];
 
@@ -64,6 +65,20 @@ export default function StudioView({
       setSelectedId(initialSelectedId);
     }
   }, [initialSelectedId]);
+
+  useEffect(() => {
+    function onKeyDown(e) {
+      const action = resolveStudioShortcut(e);
+      if (!action) return;
+      e.preventDefault();
+      if (action === "delete") deleteSelected();
+      if (action === "undo") handleUndo();
+      if (action === "redo") handleRedo();
+      if (action === "duplicate") duplicateSelected();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
 
   const selectedNode = flow.nodes.find((n) => n.id === selectedId) || null;
   const validation = validateFlowClient(flow);
