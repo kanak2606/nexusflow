@@ -13,6 +13,7 @@ import { checkChromeCdp, buildCdpEndpoint } from "./agent/control/browser-cdp.js
 import { evaluateDesktopAction } from "./agent/control/computer-use.js";
 import { formatLinkedInPost } from "./agent/connectors/linkedin.js";
 import { buildYouTubeMetadata } from "./agent/connectors/youtube.js";
+import { splitScriptIntoScenes } from "./agent/connectors/youtube-scenes.js";
 import { buildInstagramPost } from "./agent/connectors/instagram.js";
 import { buildSheetsAppendRequest, buildGmailDraft } from "./agent/connectors/google-workspace.js";
 import { workflowToMarkdown } from "./agent/connectors/markdown-export.js";
@@ -70,11 +71,14 @@ async function previewConnector(connectorId, params = {}) {
     case "youtube":
       return {
         connector: "youtube",
-        payload: buildYouTubeMetadata({
-          title: params.title || "Automating Workflows with Local AI Agents",
-          summary: params.summary || "Step-by-step pipeline built in NexusFlow Studio.",
-          tags: params.tags || ["ai", "automation", "nexusflow"]
-        })
+        payload: {
+          ...buildYouTubeMetadata({
+            title: params.title || "Automating Workflows with Local AI Agents",
+            summary: params.summary || "Step-by-step pipeline built in NexusFlow Studio.",
+            tags: params.tags || ["ai", "automation", "nexusflow"]
+          }),
+          storyboard: splitScriptIntoScenes(params.script || "Hook fast. Show the agent canvas. Ship daily.")
+        }
       };
     case "instagram":
       return {
