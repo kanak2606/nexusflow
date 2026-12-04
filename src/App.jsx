@@ -102,6 +102,22 @@ export default function App() {
     setView("studio");
   }
 
+  async function exportMarkdown() {
+    const res = await fetch("/api/workflows/markdown", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ workflow: flow })
+    });
+    const data = await res.json();
+    const blob = new Blob([data.markdown || ""], { type: "text/markdown" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "nexusflow-workflow.md";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   function exportJson() {
     const blob = new Blob([JSON.stringify(flow, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -226,6 +242,9 @@ export default function App() {
                 </button>
                 <button className="btn btn-ghost btn-sm" onClick={exportJson} type="button">
                   <Download size={14} /> Export
+                </button>
+                <button className="btn btn-ghost btn-sm" onClick={exportMarkdown} type="button">
+                  Export MD
                 </button>
                 <button
                   className="btn btn-ghost btn-sm"
