@@ -4,6 +4,7 @@ import { createHistoryState, pushHistory, undoHistory, redoHistory } from "../ut
 import { CONNECTORS } from "../data/catalog.js";
 import { validateFlowClient } from "../utils/workflow.js";
 import { autoLayoutWorkflow } from "../utils/auto-layout.js";
+import { snapToGrid } from "../utils/grid.js";
 
 const CATEGORIES = ["trigger", "ai", "control", "suite", "media", "dev", "action"];
 
@@ -28,6 +29,7 @@ export default function StudioView({
   const [selectedId, setSelectedId] = useState(initialSelectedId);
   const [pendingFromId, setPendingFromId] = useState(null);
   const [zoom, setZoom] = useState(1);
+  const [snapEnabled, setSnapEnabled] = useState(true);
   const [history, setHistory] = useState(() => createHistoryState(flow));
 
   function commitFlowChange(nextOrUpdater) {
@@ -101,8 +103,10 @@ export default function StudioView({
     const origY = node.y;
 
     function onMove(moveEvent) {
-      const nextX = Math.max(10, Math.round(origX + (moveEvent.clientX - startX) / zoom));
-      const nextY = Math.max(10, Math.round(origY + (moveEvent.clientY - startY) / zoom));
+      const rawX = origX + (moveEvent.clientX - startX) / zoom;
+      const rawY = origY + (moveEvent.clientY - startY) / zoom;
+      const nextX = snapEnabled ? snapToGrid(rawX) : Math.max(10, Math.round(rawX));
+      const nextY = snapEnabled ? snapToGrid(rawY) : Math.max(10, Math.round(rawY));
       setFlow((prev) => ({
         ...prev,
         nodes: prev.nodes.map((n) => (n.id === node.id ? { ...n, x: nextX, y: nextY } : n))
@@ -333,6 +337,13 @@ export default function StudioView({
               type="button"
             >
               Auto-layout
+            </button>
+            <button
+              className={`btn btn-sm ${snapEnabled ? "btn-primary" : "btn-ghost"}`}
+              onClick={() => setSnapEnabled((s) => !s)}
+              type="button"
+            >
+              Snap: {snapEnabled ? "On" : "Off"}
             </button>
             <button
               className="btn btn-ghost btn-sm"
