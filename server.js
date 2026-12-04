@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { runWorkflowJob, listJobs, clearJobs } from "./agent/gemini-runner.js";
 import { searchSkills } from "./agent/skill-sync.js";
 import { inspectSkillByName } from "./agent/skill-parser.js";
+import { validateCron } from "./agent/cron-helper.js";
 import { validateWorkflow } from "./agent/validator.js";
 import { createRateLimiter } from "./agent/rate-limiter.js";
 import { loadSettings, saveSettings } from "./agent/settings-store.js";
@@ -121,6 +122,10 @@ export function createAppServer({ publicDir = DEFAULT_PUBLIC_DIR, settingsPath, 
   const runLimiter = createRateLimiter({ maxPerMinute: maxRunsPerMinute });
   return http.createServer(async (req, res) => {
     const url = new URL(req.url || "/", `http://localhost:${PORT}`);
+
+    if (url.pathname === "/api/scheduler/describe" && req.method === "GET") {
+      return sendJson(res, 200, validateCron(url.searchParams.get("expr") || ""));
+    }
 
     if (url.pathname === "/api/health" && req.method === "GET") {
       return sendJson(res, 200, { ok: true, service: "nexusflow" });

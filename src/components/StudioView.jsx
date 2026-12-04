@@ -412,6 +412,11 @@ export default function StudioView({
                   <option value="2">2 retries</option>
                 </select>
               </label>
+              {selectedNode.type === "cron-trigger" && (
+                <div className="muted-note" style={{ marginBottom: 8 }}>
+                  Cron preview: {selectedNode.config || "none"}
+                </div>
+              )}
               <label className="field">
                 <span>Prompt / configuration (supports {"{{input}}"} & {"{{prev.output}}"})</span>
                 <textarea
