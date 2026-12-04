@@ -3,6 +3,7 @@ import { Copy, Minus, Plus, Redo2, Trash2, Undo2 } from "lucide-react";
 import { createHistoryState, pushHistory, undoHistory, redoHistory } from "../utils/history-stack.js";
 import { CONNECTORS } from "../data/catalog.js";
 import { validateFlowClient } from "../utils/workflow.js";
+import { autoLayoutWorkflow } from "../utils/auto-layout.js";
 
 const CATEGORIES = ["trigger", "ai", "control", "suite", "media", "dev", "action"];
 
@@ -325,6 +326,13 @@ export default function StudioView({
               type="button"
             >
               <Plus size={13} />
+            </button>
+            <button
+              className="btn btn-ghost btn-sm"
+              onClick={() => commitFlowChange((prev) => autoLayoutWorkflow(prev))}
+              type="button"
+            >
+              Auto-layout
             </button>
             <button
               className="btn btn-ghost btn-sm"
