@@ -11,6 +11,7 @@ import { buildSheetsAppendRequest, buildGmailDraft } from "./connectors/google-w
 import { buildCdpEndpoint } from "./control/browser-cdp.js";
 import { evaluateDesktopAction } from "./control/computer-use.js";
 import { withRetry } from "./retry.js";
+import { formatLogEntry } from "./logger.js";
 import { runExtensionProcessor, evaluateExtensionGuards } from "./extensions/registry.js";
 
 const jobs = new Map();
@@ -225,7 +226,7 @@ export async function runWorkflowJob(workflow, options = {}) {
 
   job.status = "completed";
   job.finishedAt = new Date().toISOString();
-  logs.push(`[job:${jobId}] Workflow finished.`);
+  logs.push(formatLogEntry("info", `job:${jobId}`, "Workflow finished."));
 
   if (!options.skipHistory) {
     saveRunRecord({
