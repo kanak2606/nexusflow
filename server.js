@@ -20,6 +20,7 @@ import { buildSheetsAppendRequest, buildGmailDraft } from "./agent/connectors/go
 import { workflowToMarkdown } from "./agent/connectors/markdown-export.js";
 import { sendWebhook } from "./agent/connectors/webhook.js";
 import { listSavedWorkflows, saveNamedWorkflow } from "./agent/workflow-store.js";
+import { computeRunMetrics } from "./agent/metrics.js";
 import { runExtensionPreview, listExtensionCatalog } from "./agent/extensions/registry.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -225,6 +226,10 @@ export function createAppServer({ publicDir = DEFAULT_PUBLIC_DIR, settingsPath, 
 
     if (url.pathname === "/api/extensions" && req.method === "GET") {
       return sendJson(res, 200, { extensions: await listExtensionCatalog() });
+    }
+
+    if (url.pathname === "/api/metrics" && req.method === "GET") {
+      return sendJson(res, 200, computeRunMetrics(listJobs()));
     }
 
     if (url.pathname === "/api/agent/jobs" && req.method === "GET") {
