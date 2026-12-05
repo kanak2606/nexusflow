@@ -6,6 +6,7 @@ import { validateFlowClient } from "../utils/workflow.js";
 import { autoLayoutWorkflow } from "../utils/auto-layout.js";
 import { snapToGrid } from "../utils/grid.js";
 import { resolveStudioShortcut } from "../utils/shortcuts.js";
+import { filterCanvasNodes } from "../utils/node-search.js";
 
 const CATEGORIES = ["trigger", "ai", "control", "suite", "media", "dev", "action"];
 
@@ -329,6 +330,18 @@ export default function StudioView({
         <div className="canvas-toolbar">
           <div className="toolbar-actions">
             <span className="num">{flow.nodes.length} nodes / {flow.edges.length} connections</span>
+            <select
+              aria-label="Jump to node"
+              className="input"
+              style={{ minHeight: 30, padding: "2px 8px" }}
+              value={selectedId || ""}
+              onChange={(e) => setSelectedId(e.target.value || null)}
+            >
+              <option value="">Jump to node...</option>
+              {filterCanvasNodes(flow.nodes, "").map((n) => (
+                <option key={n.id} value={n.id}>{n.title}</option>
+              ))}
+            </select>
             <span className={validation.valid ? "signal-matched" : "signal-open"} title={validation.errors.join("; ")}>
               {validation.valid ? "Valid graph" : validation.errors[0]}
             </span>
