@@ -102,6 +102,27 @@ export default function SettingsView({ theme, onToggleTheme }) {
           )}
           <div className="setting-row">
             <div>
+              <strong>Test Computer Use guardrail</strong>
+              <span>Verify whether click or destructive actions are permitted under current policy.</span>
+            </div>
+            <button
+              className="btn btn-ghost btn-sm"
+              type="button"
+              onClick={async () => {
+                const res = await fetch("/api/control/computer/evaluate", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ actionType: "format_disk" })
+                });
+                const data = await res.json();
+                setCdpStatus(`Guardrail test (format_disk): allowed=${data.allowed} (${data.reason || "ok"})`);
+              }}
+            >
+              Test guardrail
+            </button>
+          </div>
+          <div className="setting-row">
+            <div>
               <strong>Desktop action confirmation</strong>
               <span>Require approval before Computer Use sends mouse or keyboard input.</span>
             </div>

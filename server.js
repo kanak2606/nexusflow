@@ -199,6 +199,16 @@ export function createAppServer({ publicDir = DEFAULT_PUBLIC_DIR, settingsPath, 
       }
     }
 
+    if (url.pathname === "/api/control/computer/evaluate" && req.method === "POST") {
+      try {
+        const body = await readBody(req);
+        const confirmDesktop = loadSettings(settingsPath).confirmDesktop;
+        return sendJson(res, 200, evaluateDesktopAction({ type: body.actionType || "click" }, { requireConfirmation: confirmDesktop }));
+      } catch (err) {
+        return sendJson(res, 400, { error: err.message });
+      }
+    }
+
     if (url.pathname === "/api/control/cdp/status" && req.method === "GET") {
       const port = url.searchParams.get("port") || loadSettings(settingsPath).cdpPort;
       const status = await checkChromeCdp(port);
