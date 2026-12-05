@@ -1,15 +1,15 @@
 import React, { useState } from "react";
 import { INTEGRATIONS } from "../data/catalog.js";
+import { filterIntegrations } from "../utils/connector-filter.js";
 
 export default function ConnectorsView({ onUseInStudio }) {
   const [filter, setFilter] = useState("");
+  const [group, setGroup] = useState("All");
   const [previews, setPreviews] = useState({});
   const [loadingId, setLoadingId] = useState(null);
 
-  const visible = INTEGRATIONS.filter((item) => {
-    const q = filter.trim().toLowerCase();
-    return !q || `${item.name} ${item.group} ${item.summary}`.toLowerCase().includes(q);
-  });
+  const groups = ["All", ...new Set(INTEGRATIONS.map((i) => i.group))];
+  const visible = filterIntegrations(INTEGRATIONS, filter, group);
 
   async function handlePreview(item) {
     setLoadingId(item.id);
@@ -38,7 +38,7 @@ export default function ConnectorsView({ onUseInStudio }) {
         Connect Google Workspace, social publishing channels, GitHub skills, and local browser or desktop automation.
       </p>
 
-      <div style={{ marginBottom: 20 }}>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 20 }}>
         <input
           type="search"
           className="input"
@@ -47,6 +47,16 @@ export default function ConnectorsView({ onUseInStudio }) {
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
         />
+        {groups.map((g) => (
+          <button
+            key={g}
+            type="button"
+            className={`btn btn-sm ${group === g ? "btn-primary" : "btn-ghost"}`}
+            onClick={() => setGroup(g)}
+          >
+            {g}
+          </button>
+        ))}
       </div>
 
       <div className="integration-grid">
