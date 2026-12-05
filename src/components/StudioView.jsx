@@ -31,6 +31,17 @@ export default function StudioView({
   const [pendingFromId, setPendingFromId] = useState(null);
   const [zoom, setZoom] = useState(1);
   const [snapEnabled, setSnapEnabled] = useState(true);
+  const [savedName, setSavedName] = useState("");
+
+  async function saveWorkflowToLibrary() {
+    const name = savedName.trim() || `Workflow ${flow.nodes.length}n`;
+    await fetch("/api/workflows", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, workflow: flow })
+    });
+    setSavedName("");
+  }
   const [history, setHistory] = useState(() => createHistoryState(flow));
 
   function commitFlowChange(nextOrUpdater) {
@@ -359,6 +370,17 @@ export default function StudioView({
               type="button"
             >
               Snap: {snapEnabled ? "On" : "Off"}
+            </button>
+            <input
+              type="text"
+              className="input"
+              style={{ width: 120, minHeight: 30, padding: "4px 8px" }}
+              placeholder="Save name..."
+              value={savedName}
+              onChange={(e) => setSavedName(e.target.value)}
+            />
+            <button className="btn btn-ghost btn-sm" onClick={saveWorkflowToLibrary} type="button">
+              Save
             </button>
             <button
               className="btn btn-ghost btn-sm"

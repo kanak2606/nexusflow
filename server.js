@@ -19,6 +19,7 @@ import { buildInstagramPost } from "./agent/connectors/instagram.js";
 import { buildSheetsAppendRequest, buildGmailDraft } from "./agent/connectors/google-workspace.js";
 import { workflowToMarkdown } from "./agent/connectors/markdown-export.js";
 import { sendWebhook } from "./agent/connectors/webhook.js";
+import { listSavedWorkflows, saveNamedWorkflow } from "./agent/workflow-store.js";
 import { runExtensionPreview, listExtensionCatalog } from "./agent/extensions/registry.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -147,6 +148,19 @@ export function createAppServer({ publicDir = DEFAULT_PUBLIC_DIR, settingsPath, 
     if (url.pathname === "/api/skills/search" && req.method === "GET") {
       const q = url.searchParams.get("q") || "";
       return sendJson(res, 200, { query: q, skills: searchSkills(q) });
+    }
+
+    if (url.pathname === "/api/workflows" && req.method === "GET") {
+      return sendJson(res, 200, { workflows: listSavedWorkflows() });
+    }
+
+    if (url.pathname === "/api/workflows" && req.method === "POST") {
+      try {
+        const body = await readBody(req);
+        return sendJson(res, 200, saveNamedWorkflow(body.name, body.workflow || body));
+      } catch (err) {
+        return sendJson(res, 400, { error: err.message });
+      }
     }
 
     if (url.pathname === "/api/workflows/markdown" && req.method === "POST") {
