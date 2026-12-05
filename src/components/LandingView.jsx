@@ -132,9 +132,7 @@ export default function LandingView({ onOpenStudio, onLoadTemplate, onOpenConnec
                 <strong>{current.title}</strong>
                 <button
                   className="btn btn-primary btn-sm"
-                  onClick={() =>
-                    current.key === "github" ? onOpenStudio() : onLoadTemplate(current.key)
-                  }
+                  onClick={() => onLoadTemplate(current.key)}
                   type="button"
                 >
                   Open in studio

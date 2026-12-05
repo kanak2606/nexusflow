@@ -25,7 +25,10 @@ const BASE_INTEGRATIONS = [
   { id: "gemini", name: "Gemini CLI", group: "Runtime", status: "Background", summary: "Non-blocking local CLI worker for deep synthesis, code edits, and multi-step orchestration." }
 ];
 
+import { GITHUB_TEMPLATE } from "./github-template.js";
+
 const BASE_TEMPLATES = {
+  github: GITHUB_TEMPLATE,
   youtube: {
     name: "YouTube Faceless Studio",
     nodes: [
