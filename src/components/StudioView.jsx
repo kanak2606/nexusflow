@@ -19,7 +19,8 @@ export default function StudioView({
   runLogs,
   jobHistory = [],
   onClearHistory,
-  initialSelectedId = null
+  initialSelectedId = null,
+  stepStatuses = {}
 }) {
   const [sidebarTab, setSidebarTab] = useState("connectors");
   const [consoleTab, setConsoleTab] = useState("output");
@@ -456,7 +457,10 @@ export default function StudioView({
                     connectTo(node.id);
                   }}
                 />
-                <div className="node-cat">{node.category}</div>
+                <div className="node-cat" style={{ display: "flex", justifyContent: "space-between" }}>
+                  <span>{node.category}</span>
+                  {stepStatuses[node.id] && <span>{stepStatuses[node.id]}</span>}
+                </div>
                 <div className="node-title">{node.title}</div>
                 <div className="node-desc">{node.config || node.type}</div>
                 <div

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Download, FlaskConical, Moon, Play, Sun, Upload } from "lucide-react";
 import { CONNECTORS, TEMPLATES } from "./data/catalog.js";
 import { INTEGRATION_TO_CONNECTOR } from "./utils/workflow.js";
+import { mapJobStepsToStatus } from "./utils/step-status.js";
 import LandingView from "./components/LandingView.jsx";
 import StudioView from "./components/StudioView.jsx";
 import ConnectorsView from "./components/ConnectorsView.jsx";
@@ -34,6 +35,7 @@ export default function App() {
   );
   const [jobHistory, setJobHistory] = useState([]);
   const [pendingSelectId, setPendingSelectId] = useState(null);
+  const [stepStatuses, setStepStatuses] = useState({});
   const importInputRef = useRef(null);
 
   useEffect(() => {
@@ -167,6 +169,7 @@ export default function App() {
         setRunLogs(data.error || "Workflow validation failed.");
         return;
       }
+      setStepStatuses(mapJobStepsToStatus(data.steps));
       setRunStatus(dryRun ? "Dry-run OK" : data.status || "Done");
       setRunLogs(data.logs?.join("\n") || JSON.stringify(data, null, 2));
       refreshJobs();
@@ -293,6 +296,7 @@ export default function App() {
           jobHistory={jobHistory}
           onClearHistory={clearHistory}
           initialSelectedId={pendingSelectId}
+          stepStatuses={stepStatuses}
         />
       )}
       {view === "connectors" && (
