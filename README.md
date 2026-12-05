@@ -44,3 +44,7 @@ nexusflow/
 - [Node.js](https://nodejs.org/) v18+
 - [GitHub CLI (`gh`)](https://cli.github.com/) (optional, for live GitHub skill sync)
 - [Gemini CLI](https://github.com/google-gemini/gemini-cli) (optional, for live background agent execution)
+
+## CI/CD
+
+- **Real-time portfolio sync** (`.github/workflows/notify-portfolio.yml`): automatically dispatches `repo-activity` events to `kanak2606/kanak2606` on pushes, PRs, issues, releases, branches, and tags so profile graphics and telemetry update immediately.
