@@ -21,6 +21,7 @@ import { workflowToMarkdown } from "./agent/connectors/markdown-export.js";
 import { sendWebhook } from "./agent/connectors/webhook.js";
 import { listSavedWorkflows, saveNamedWorkflow } from "./agent/workflow-store.js";
 import { computeRunMetrics } from "./agent/metrics.js";
+import { buildWorkflowBundle } from "./agent/bundle-exporter.js";
 import { runExtensionPreview, listExtensionCatalog } from "./agent/extensions/registry.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -159,6 +160,15 @@ export function createAppServer({ publicDir = DEFAULT_PUBLIC_DIR, settingsPath, 
       try {
         const body = await readBody(req);
         return sendJson(res, 200, saveNamedWorkflow(body.name, body.workflow || body));
+      } catch (err) {
+        return sendJson(res, 400, { error: err.message });
+      }
+    }
+
+    if (url.pathname === "/api/workflows/bundle" && req.method === "POST") {
+      try {
+        const body = await readBody(req);
+        return sendJson(res, 200, buildWorkflowBundle(body.workflow || body));
       } catch (err) {
         return sendJson(res, 400, { error: err.message });
       }
