@@ -7,6 +7,7 @@ import { autoLayoutWorkflow } from "../utils/auto-layout.js";
 import { snapToGrid } from "../utils/grid.js";
 import { resolveStudioShortcut } from "../utils/shortcuts.js";
 import { filterCanvasNodes } from "../utils/node-search.js";
+import { CRON_PRESETS } from "../utils/cron-presets.js";
 
 const CATEGORIES = ["trigger", "ai", "control", "suite", "media", "dev", "action"];
 
@@ -520,8 +521,15 @@ export default function StudioView({
                 </select>
               </label>
               {selectedNode.type === "cron-trigger" && (
-                <div className="muted-note" style={{ marginBottom: 8 }}>
-                  Cron preview: {selectedNode.config || "none"}
+                <div style={{ marginBottom: 8 }}>
+                  <div className="muted-note" style={{ marginBottom: 4 }}>Cron preview: {selectedNode.config || "none"}</div>
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    {CRON_PRESETS.map((p) => (
+                      <button key={p.label} type="button" className="btn btn-ghost btn-sm" onClick={() => updateSelected({ config: p.value })}>
+                        {p.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
               <label className="field">
