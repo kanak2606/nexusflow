@@ -1,3 +1,4 @@
+import { repurposeTextNode } from "./items/proc-repurposer.js";
 import { matchRegexNode } from "./items/proc-regex-matcher.js";
 import { checkSqlNode } from "./items/proc-sql-guard.js";
 import { draftCommitNode } from "./items/proc-commit-drafter.js";
