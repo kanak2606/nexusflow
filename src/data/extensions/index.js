@@ -1,3 +1,4 @@
+import { draftCommitNode } from "./items/proc-commit-drafter.js";
 import { inspectDiffNode } from "./items/proc-diff-reviewer.js";
 import { buildTableNode } from "./items/proc-markdown-table.js";
 import { extractEntitiesNode } from "./items/proc-entity-extractor.js";
