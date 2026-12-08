@@ -1,3 +1,4 @@
+import { checkSqlNode } from "./items/proc-sql-guard.js";
 import { draftCommitNode } from "./items/proc-commit-drafter.js";
 import { inspectDiffNode } from "./items/proc-diff-reviewer.js";
 import { buildTableNode } from "./items/proc-markdown-table.js";
