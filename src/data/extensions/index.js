@@ -1,3 +1,4 @@
+import { adaptToneNode } from "./items/proc-tone-rewriter.js";
 import { compileReleaseNode } from "./items/proc-release-notes.js";
 import { buildPrBodyNode } from "./items/proc-pr-description.js";
 import { analyzeErrorNode } from "./items/proc-root-cause.js";
