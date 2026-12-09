@@ -1,3 +1,4 @@
+import { compileReleaseNode } from "./items/proc-release-notes.js";
 import { buildPrBodyNode } from "./items/proc-pr-description.js";
 import { analyzeErrorNode } from "./items/proc-root-cause.js";
 import { findFreeSlotNode } from "./items/proc-slot-finder.js";
