@@ -1,3 +1,4 @@
+import { findFreeSlotNode } from "./items/proc-slot-finder.js";
 import { classifyEmailNode } from "./items/proc-email-triage.js";
 import { extractActionsNode } from "./items/proc-meeting-actions.js";
 import { clusterKeywordsNode } from "./items/proc-seo-keywords.js";
