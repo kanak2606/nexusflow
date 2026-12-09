@@ -1,3 +1,4 @@
+import { verifyClaimsNode } from "./items/proc-fact-guard.js";
 import { adaptToneNode } from "./items/proc-tone-rewriter.js";
 import { compileReleaseNode } from "./items/proc-release-notes.js";
 import { buildPrBodyNode } from "./items/proc-pr-description.js";
