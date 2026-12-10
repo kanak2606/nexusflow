@@ -1,3 +1,4 @@
+import { injectExamplesNode } from "./items/proc-few-shot-injector.js";
 import { buildPersonaNode } from "./items/proc-persona-builder.js";
 import { formatCitationsNode } from "./items/proc-citation-formatter.js";
 import { sanitizeTextNode } from "./items/proc-output-sanitizer.js";
