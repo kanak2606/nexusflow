@@ -1,3 +1,4 @@
+import { chunkTextNode } from "./items/proc-chunk-splitter.js";
 import { estimateTokensNode } from "./items/proc-token-budget.js";
 import { verifyClaimsNode } from "./items/proc-fact-guard.js";
 import { adaptToneNode } from "./items/proc-tone-rewriter.js";
