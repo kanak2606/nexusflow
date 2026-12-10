@@ -1,3 +1,4 @@
+import { cleanHashtagsNode } from "./items/proc-hashtag-cleaner.js";
 import { scoreHeadlineNode } from "./items/proc-headline-scorer.js";
 import { validateShapeNode } from "./items/proc-schema-validator.js";
 import { routeFallbackNode } from "./items/proc-fallback-router.js";
