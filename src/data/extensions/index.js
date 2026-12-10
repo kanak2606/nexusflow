@@ -1,3 +1,4 @@
+import { formatCitationsNode } from "./items/proc-citation-formatter.js";
 import { sanitizeTextNode } from "./items/proc-output-sanitizer.js";
 import { chunkTextNode } from "./items/proc-chunk-splitter.js";
 import { estimateTokensNode } from "./items/proc-token-budget.js";
