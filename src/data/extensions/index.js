@@ -1,3 +1,4 @@
+import { validateShapeNode } from "./items/proc-schema-validator.js";
 import { routeFallbackNode } from "./items/proc-fallback-router.js";
 import { injectExamplesNode } from "./items/proc-few-shot-injector.js";
 import { buildPersonaNode } from "./items/proc-persona-builder.js";
