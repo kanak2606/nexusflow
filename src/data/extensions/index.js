@@ -1,3 +1,4 @@
+import { dedupeItemsNode } from "./items/proc-dedupe-list.js";
 import { mapKeyValuesNode } from "./items/proc-kv-mapper.js";
 import { parseCsvNode } from "./items/proc-csv-parser.js";
 import { makeSlugNode } from "./items/proc-slug-generator.js";
