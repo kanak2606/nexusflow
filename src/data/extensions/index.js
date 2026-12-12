@@ -1,3 +1,4 @@
+import { maskSecretsNode } from "./items/proc-env-sanitizer.js";
 import { buildChangelogNode } from "./items/proc-changelog-diff.js";
 import { splitThreadNode } from "./items/proc-thread-splitter.js";
 import { buildCtasNode } from "./items/proc-cta-generator.js";
