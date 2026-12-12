@@ -1,3 +1,4 @@
+import { normalizeUrlNode } from "./items/proc-url-normalizer.js";
 import { maskSecretsNode } from "./items/proc-env-sanitizer.js";
 import { buildChangelogNode } from "./items/proc-changelog-diff.js";
 import { splitThreadNode } from "./items/proc-thread-splitter.js";
