@@ -1,3 +1,4 @@
+import { splitThreadNode } from "./items/proc-thread-splitter.js";
 import { buildCtasNode } from "./items/proc-cta-generator.js";
 import { estimateSpeechNode } from "./items/proc-reading-time.js";
 import { rankItemsNode } from "./items/proc-priority-ranker.js";
