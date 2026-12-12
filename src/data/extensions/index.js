@@ -1,3 +1,4 @@
+import { estimateSpeechNode } from "./items/proc-reading-time.js";
 import { rankItemsNode } from "./items/proc-priority-ranker.js";
 import { dedupeItemsNode } from "./items/proc-dedupe-list.js";
 import { mapKeyValuesNode } from "./items/proc-kv-mapper.js";
