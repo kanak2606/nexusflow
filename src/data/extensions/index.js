@@ -1,3 +1,4 @@
+import { stripHtmlTagsNode } from "./items/proc-html-stripper.js";
 import { normalizeUrlNode } from "./items/proc-url-normalizer.js";
 import { maskSecretsNode } from "./items/proc-env-sanitizer.js";
 import { buildChangelogNode } from "./items/proc-changelog-diff.js";
