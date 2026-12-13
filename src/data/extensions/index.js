@@ -1,3 +1,4 @@
+import { mergeBlocksNode } from "./items/proc-template-merger.js";
 import { countStatsNode } from "./items/proc-word-counter.js";
 import { stripHtmlTagsNode } from "./items/proc-html-stripper.js";
 import { normalizeUrlNode } from "./items/proc-url-normalizer.js";
