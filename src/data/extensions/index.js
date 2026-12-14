@@ -1,3 +1,4 @@
+import { chunkBatchNode } from "./items/proc-batch-chunker.js";
 import { evalConditionNode } from "./items/proc-branch-condition.js";
 import { tagTopicNode } from "./items/proc-topic-tagger.js";
 import { compressPromptNode } from "./items/proc-prompt-compressor.js";
