@@ -1,3 +1,4 @@
+import { extractFaqNode } from "./items/proc-faq-extractor.js";
 import { formatAlertNode } from "./items/proc-alert-formatter.js";
 import { normalizeScoreNode } from "./items/proc-score-normalizer.js";
 import { chunkBatchNode } from "./items/proc-batch-chunker.js";
