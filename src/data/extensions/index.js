@@ -1,3 +1,4 @@
+import { normalizeScoreNode } from "./items/proc-score-normalizer.js";
 import { chunkBatchNode } from "./items/proc-batch-chunker.js";
 import { evalConditionNode } from "./items/proc-branch-condition.js";
 import { tagTopicNode } from "./items/proc-topic-tagger.js";
