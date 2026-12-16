@@ -1,3 +1,4 @@
+import { flattenObjectNode } from "./items/proc-json-flattener.js";
 import { extractCodeNode } from "./items/proc-code-fence-strip.js";
 import { buildOutlineNode } from "./items/proc-outline-builder.js";
 import { extractFaqNode } from "./items/proc-faq-extractor.js";
