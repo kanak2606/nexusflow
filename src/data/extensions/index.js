@@ -1,3 +1,4 @@
+import { buildVariantsNode } from "./items/proc-ab-variant.js";
 import { cleanTranscriptNode } from "./items/proc-transcript-clean.js";
 import { linkTermsNode } from "./items/proc-glossary-linker.js";
 import { redactPiiNode } from "./items/proc-pii-redactor.js";
