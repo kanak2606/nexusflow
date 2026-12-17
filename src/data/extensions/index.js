@@ -1,3 +1,4 @@
+import { hashPayloadNode } from "./items/proc-hash-digest.js";
 import { prependFrontmatterNode } from "./items/proc-doc-frontmatter.js";
 import { buildVariantsNode } from "./items/proc-ab-variant.js";
 import { cleanTranscriptNode } from "./items/proc-transcript-clean.js";
