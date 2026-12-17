@@ -1,3 +1,4 @@
+import { computeJitterNode } from "./items/proc-cron-jitter.js";
 import { summarizeDiffSizeNode } from "./items/proc-diff-stat.js";
 import { flattenObjectNode } from "./items/proc-json-flattener.js";
 import { extractCodeNode } from "./items/proc-code-fence-strip.js";
