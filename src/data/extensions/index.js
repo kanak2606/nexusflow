@@ -1,3 +1,4 @@
+import { linkTermsNode } from "./items/proc-glossary-linker.js";
 import { redactPiiNode } from "./items/proc-pii-redactor.js";
 import { computeJitterNode } from "./items/proc-cron-jitter.js";
 import { summarizeDiffSizeNode } from "./items/proc-diff-stat.js";
