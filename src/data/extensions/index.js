@@ -1,3 +1,4 @@
+import { conn5ItemConnector, conn5ItemIntegration } from "./items/conn-yt-playlist.js";
 import { conn4ItemConnector, conn4ItemIntegration } from "./items/conn-yt-community.js";
 import { conn3ItemConnector, conn3ItemIntegration } from "./items/conn-yt-ab-title.js";
 import { conn2ItemConnector, conn2ItemIntegration } from "./items/conn-yt-tag-scorer.js";
@@ -77,6 +78,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-yt-playlist": "conn-yt-playlist",
   "conn-yt-community": "conn-yt-community",
   "conn-yt-ab-title": "conn-yt-ab-title",
   "conn-yt-tag-scorer": "conn-yt-tag-scorer",
