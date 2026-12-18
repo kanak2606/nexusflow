@@ -1,3 +1,4 @@
+import { conn0ItemConnector, conn0ItemIntegration } from "./items/conn-yt-shorts-hook.js";
 import { formatCardNode } from "./items/proc-summary-card.js";
 import { checkLatencyNode } from "./items/proc-latency-budget.js";
 import { sortQueueNode } from "./items/proc-queue-prioritizer.js";
@@ -71,4 +72,5 @@ import { extractJsonNode } from "./items/proc-json-extractor.js";
 export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
-export const EXTRA_INTEGRATION_MAP = {};
+export const EXTRA_INTEGRATION_MAP = {
+  "conn-yt-shorts-hook": "conn-yt-shorts-hook",};
