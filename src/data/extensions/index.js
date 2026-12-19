@@ -1,3 +1,4 @@
+import { conn10ItemConnector, conn10ItemIntegration } from "./items/conn-li-hashtags.js";
 import { conn9ItemConnector, conn9ItemIntegration } from "./items/conn-li-hook-check.js";
 import { conn8ItemConnector, conn8ItemIntegration } from "./items/conn-li-carousel.js";
 import { conn7ItemConnector, conn7ItemIntegration } from "./items/conn-yt-slot-picker.js";
@@ -82,6 +83,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-li-hashtags": "conn-li-hashtags",
   "conn-li-hook-check": "conn-li-hook-check",
   "conn-li-carousel": "conn-li-carousel",
   "conn-yt-slot-picker": "conn-yt-slot-picker",
