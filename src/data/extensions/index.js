@@ -1,3 +1,4 @@
+import { conn18ItemConnector, conn18ItemIntegration } from "./items/conn-ig-bio-utm.js";
 import { conn17ItemConnector, conn17ItemIntegration } from "./items/conn-ig-audio-cue.js";
 import { conn16ItemConnector, conn16ItemIntegration } from "./items/conn-ig-carousel-split.js";
 import { conn15ItemConnector, conn15ItemIntegration } from "./items/conn-ig-story-poll.js";
@@ -90,6 +91,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-ig-bio-utm": "conn-ig-bio-utm",
   "conn-ig-audio-cue": "conn-ig-audio-cue",
   "conn-ig-carousel-split": "conn-ig-carousel-split",
   "conn-ig-story-poll": "conn-ig-story-poll",
