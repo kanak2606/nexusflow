@@ -1,3 +1,4 @@
+import { conn12ItemConnector, conn12ItemIntegration } from "./items/conn-li-digest.js";
 import { conn11ItemConnector, conn11ItemIntegration } from "./items/conn-li-comment-cta.js";
 import { conn10ItemConnector, conn10ItemIntegration } from "./items/conn-li-hashtags.js";
 import { conn9ItemConnector, conn9ItemIntegration } from "./items/conn-li-hook-check.js";
@@ -84,6 +85,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-li-digest": "conn-li-digest",
   "conn-li-comment-cta": "conn-li-comment-cta",
   "conn-li-hashtags": "conn-li-hashtags",
   "conn-li-hook-check": "conn-li-hook-check",
