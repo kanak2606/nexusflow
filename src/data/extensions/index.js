@@ -1,3 +1,4 @@
+import { conn15ItemConnector, conn15ItemIntegration } from "./items/conn-ig-story-poll.js";
 import { conn14ItemConnector, conn14ItemIntegration } from "./items/conn-ig-reel-cover.js";
 import { conn13ItemConnector, conn13ItemIntegration } from "./items/conn-li-bio-sync.js";
 import { conn12ItemConnector, conn12ItemIntegration } from "./items/conn-li-digest.js";
@@ -87,6 +88,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-ig-story-poll": "conn-ig-story-poll",
   "conn-ig-reel-cover": "conn-ig-reel-cover",
   "conn-li-bio-sync": "conn-li-bio-sync",
   "conn-li-digest": "conn-li-digest",
