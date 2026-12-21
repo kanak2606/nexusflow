@@ -1,3 +1,4 @@
+import { conn21ItemConnector, conn21ItemIntegration } from "./items/conn-gs-batch-upsert.js";
 import { conn20ItemConnector, conn20ItemIntegration } from "./items/conn-gm-auto-label.js";
 import { conn19ItemConnector, conn19ItemIntegration } from "./items/conn-gm-thread-sum.js";
 import { conn18ItemConnector, conn18ItemIntegration } from "./items/conn-ig-bio-utm.js";
@@ -93,6 +94,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-gs-batch-upsert": "conn-gs-batch-upsert",
   "conn-gm-auto-label": "conn-gm-auto-label",
   "conn-gm-thread-sum": "conn-gm-thread-sum",
   "conn-ig-bio-utm": "conn-ig-bio-utm",
