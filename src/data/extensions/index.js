@@ -1,3 +1,4 @@
+import { conn22ItemConnector, conn22ItemIntegration } from "./items/conn-gs-formula-gen.js";
 import { conn21ItemConnector, conn21ItemIntegration } from "./items/conn-gs-batch-upsert.js";
 import { conn20ItemConnector, conn20ItemIntegration } from "./items/conn-gm-auto-label.js";
 import { conn19ItemConnector, conn19ItemIntegration } from "./items/conn-gm-thread-sum.js";
@@ -94,6 +95,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-gs-formula-gen": "conn-gs-formula-gen",
   "conn-gs-batch-upsert": "conn-gs-batch-upsert",
   "conn-gm-auto-label": "conn-gm-auto-label",
   "conn-gm-thread-sum": "conn-gm-thread-sum",

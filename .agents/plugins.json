@@ -1,0 +1,12 @@
+{
+  "entries": [
+    {
+      "path": "~/.gemini/plugin-library",
+      "include_only": [
+        "modern-web-guidance-plugin",
+        "opengsd",
+        "ponytail"
+      ]
+    }
+  ]
+}
