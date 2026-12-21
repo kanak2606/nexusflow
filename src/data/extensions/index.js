@@ -1,3 +1,4 @@
+import { conn24ItemConnector, conn24ItemIntegration } from "./items/conn-gd-meeting-doc.js";
 import { conn23ItemConnector, conn23ItemIntegration } from "./items/conn-gd-outline.js";
 import { conn22ItemConnector, conn22ItemIntegration } from "./items/conn-gs-formula-gen.js";
 import { conn21ItemConnector, conn21ItemIntegration } from "./items/conn-gs-batch-upsert.js";
@@ -96,6 +97,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-gd-meeting-doc": "conn-gd-meeting-doc",
   "conn-gd-outline": "conn-gd-outline",
   "conn-gs-formula-gen": "conn-gs-formula-gen",
   "conn-gs-batch-upsert": "conn-gs-batch-upsert",
