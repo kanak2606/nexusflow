@@ -1,0 +1,15 @@
+import ext, { buildPayload } from "../../agent/extensions/items/conn-gm-auto-label.js";
+import { runExtensionPreview } from "../../agent/extensions/registry.js";
+
+export function register(test, assert) {
+  test("conn-gm-auto-label builds connector preview payload via registry", async () => {
+    const direct = buildPayload({ topic: "Test Topic" });
+    assert.equal(direct.connector, "conn-gm-auto-label");
+    assert.equal(direct.topic, "Test Topic");
+    assert.equal(ext.kind, "connector");
+
+    const preview = await runExtensionPreview("conn-gm-auto-label", { topic: "Preview Check" });
+    assert.equal(preview.connector, "conn-gm-auto-label");
+    assert.equal(preview.payload.topic, "Preview Check");
+  });
+}

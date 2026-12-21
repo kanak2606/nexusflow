@@ -1,3 +1,4 @@
+import { conn20ItemConnector, conn20ItemIntegration } from "./items/conn-gm-auto-label.js";
 import { conn19ItemConnector, conn19ItemIntegration } from "./items/conn-gm-thread-sum.js";
 import { conn18ItemConnector, conn18ItemIntegration } from "./items/conn-ig-bio-utm.js";
 import { conn17ItemConnector, conn17ItemIntegration } from "./items/conn-ig-audio-cue.js";
@@ -92,6 +93,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-gm-auto-label": "conn-gm-auto-label",
   "conn-gm-thread-sum": "conn-gm-thread-sum",
   "conn-ig-bio-utm": "conn-ig-bio-utm",
   "conn-ig-audio-cue": "conn-ig-audio-cue",
