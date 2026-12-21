@@ -1,3 +1,4 @@
+import { conn26ItemConnector, conn26ItemIntegration } from "./items/conn-gc-event-prep.js";
 import { conn25ItemConnector, conn25ItemIntegration } from "./items/conn-gv-folder-org.js";
 import { conn24ItemConnector, conn24ItemIntegration } from "./items/conn-gd-meeting-doc.js";
 import { conn23ItemConnector, conn23ItemIntegration } from "./items/conn-gd-outline.js";
@@ -98,6 +99,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-gc-event-prep": "conn-gc-event-prep",
   "conn-gv-folder-org": "conn-gv-folder-org",
   "conn-gd-meeting-doc": "conn-gd-meeting-doc",
   "conn-gd-outline": "conn-gd-outline",
