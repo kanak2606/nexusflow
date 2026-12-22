@@ -1,3 +1,4 @@
+import { conn30ItemConnector, conn30ItemIntegration } from "./items/conn-gh-pr-comment.js";
 import { conn29ItemConnector, conn29ItemIntegration } from "./items/conn-gh-issue-create.js";
 import { conn28ItemConnector, conn28ItemIntegration } from "./items/conn-gw-quota-guard.js";
 import { conn27ItemConnector, conn27ItemIntegration } from "./items/conn-gc-focus-block.js";
@@ -102,6 +103,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-gh-pr-comment": "conn-gh-pr-comment",
   "conn-gh-issue-create": "conn-gh-issue-create",
   "conn-gw-quota-guard": "conn-gw-quota-guard",
   "conn-gc-focus-block": "conn-gc-focus-block",
