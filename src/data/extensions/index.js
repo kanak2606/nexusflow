@@ -1,3 +1,4 @@
+import { conn32ItemConnector, conn32ItemIntegration } from "./items/conn-gh-action-dispatch.js";
 import { conn31ItemConnector, conn31ItemIntegration } from "./items/conn-gh-release-gen.js";
 import { conn30ItemConnector, conn30ItemIntegration } from "./items/conn-gh-pr-comment.js";
 import { conn29ItemConnector, conn29ItemIntegration } from "./items/conn-gh-issue-create.js";
@@ -104,6 +105,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-gh-action-dispatch": "conn-gh-action-dispatch",
   "conn-gh-release-gen": "conn-gh-release-gen",
   "conn-gh-pr-comment": "conn-gh-pr-comment",
   "conn-gh-issue-create": "conn-gh-issue-create",
