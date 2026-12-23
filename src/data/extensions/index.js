@@ -1,3 +1,4 @@
+import { conn33ItemConnector, conn33ItemIntegration } from "./items/conn-gh-branch-namer.js";
 import { conn32ItemConnector, conn32ItemIntegration } from "./items/conn-gh-action-dispatch.js";
 import { conn31ItemConnector, conn31ItemIntegration } from "./items/conn-gh-release-gen.js";
 import { conn30ItemConnector, conn30ItemIntegration } from "./items/conn-gh-pr-comment.js";
@@ -105,6 +106,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-gh-branch-namer": "conn-gh-branch-namer",
   "conn-gh-action-dispatch": "conn-gh-action-dispatch",
   "conn-gh-release-gen": "conn-gh-release-gen",
   "conn-gh-pr-comment": "conn-gh-pr-comment",
