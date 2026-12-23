@@ -1,3 +1,4 @@
+import { conn36ItemConnector, conn36ItemIntegration } from "./items/conn-discord-embed.js";
 import { conn35ItemConnector, conn35ItemIntegration } from "./items/conn-slack-standup.js";
 import { conn34ItemConnector, conn34ItemIntegration } from "./items/conn-slack-blocks.js";
 import { conn33ItemConnector, conn33ItemIntegration } from "./items/conn-gh-branch-namer.js";
@@ -108,6 +109,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-discord-embed": "conn-discord-embed",
   "conn-slack-standup": "conn-slack-standup",
   "conn-slack-blocks": "conn-slack-blocks",
   "conn-gh-branch-namer": "conn-gh-branch-namer",
