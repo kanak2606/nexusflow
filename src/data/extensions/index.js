@@ -1,3 +1,4 @@
+import { conn38ItemConnector, conn38ItemIntegration } from "./items/conn-notion-db-row.js";
 import { conn37ItemConnector, conn37ItemIntegration } from "./items/conn-notion-blocks.js";
 import { conn36ItemConnector, conn36ItemIntegration } from "./items/conn-discord-embed.js";
 import { conn35ItemConnector, conn35ItemIntegration } from "./items/conn-slack-standup.js";
@@ -110,6 +111,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-notion-db-row": "conn-notion-db-row",
   "conn-notion-blocks": "conn-notion-blocks",
   "conn-discord-embed": "conn-discord-embed",
   "conn-slack-standup": "conn-slack-standup",
