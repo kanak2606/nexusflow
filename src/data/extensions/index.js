@@ -1,3 +1,4 @@
+import { conn46ItemConnector, conn46ItemIntegration } from "./items/conn-whatsapp-tpl.js";
 import { conn45ItemConnector, conn45ItemIntegration } from "./items/conn-telegram-bot.js";
 import { conn44ItemConnector, conn44ItemIntegration } from "./items/conn-rss-digest.js";
 import { conn43ItemConnector, conn43ItemIntegration } from "./items/conn-stripe-summary.js";
@@ -118,6 +119,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-whatsapp-tpl": "conn-whatsapp-tpl",
   "conn-telegram-bot": "conn-telegram-bot",
   "conn-rss-digest": "conn-rss-digest",
   "conn-stripe-summary": "conn-stripe-summary",
