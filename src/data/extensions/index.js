@@ -1,3 +1,4 @@
+import { conn42ItemConnector, conn42ItemIntegration } from "./items/conn-hubspot-contact.js";
 import { conn41ItemConnector, conn41ItemIntegration } from "./items/conn-airtable-record.js";
 import { conn40ItemConnector, conn40ItemIntegration } from "./items/conn-jira-ticket.js";
 import { conn39ItemConnector, conn39ItemIntegration } from "./items/conn-linear-issue.js";
@@ -114,6 +115,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-hubspot-contact": "conn-hubspot-contact",
   "conn-airtable-record": "conn-airtable-record",
   "conn-jira-ticket": "conn-jira-ticket",
   "conn-linear-issue": "conn-linear-issue",
