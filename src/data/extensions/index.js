@@ -1,3 +1,4 @@
+import { conn44ItemConnector, conn44ItemIntegration } from "./items/conn-rss-digest.js";
 import { conn43ItemConnector, conn43ItemIntegration } from "./items/conn-stripe-summary.js";
 import { conn42ItemConnector, conn42ItemIntegration } from "./items/conn-hubspot-contact.js";
 import { conn41ItemConnector, conn41ItemIntegration } from "./items/conn-airtable-record.js";
@@ -116,6 +117,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-rss-digest": "conn-rss-digest",
   "conn-stripe-summary": "conn-stripe-summary",
   "conn-hubspot-contact": "conn-hubspot-contact",
   "conn-airtable-record": "conn-airtable-record",
