@@ -1,3 +1,4 @@
+import { conn51ItemConnector, conn51ItemIntegration } from "./items/conn-s3-manifest.js";
 import { conn50ItemConnector, conn50ItemIntegration } from "./items/conn-cf-kv-sync.js";
 import { conn49ItemConnector, conn49ItemIntegration } from "./items/conn-vercel-deploy.js";
 import { conn48ItemConnector, conn48ItemIntegration } from "./items/conn-figma-tokens.js";
@@ -123,6 +124,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-s3-manifest": "conn-s3-manifest",
   "conn-cf-kv-sync": "conn-cf-kv-sync",
   "conn-vercel-deploy": "conn-vercel-deploy",
   "conn-figma-tokens": "conn-figma-tokens",
