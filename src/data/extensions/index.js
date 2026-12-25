@@ -1,3 +1,4 @@
+import { conn49ItemConnector, conn49ItemIntegration } from "./items/conn-vercel-deploy.js";
 import { conn48ItemConnector, conn48ItemIntegration } from "./items/conn-figma-tokens.js";
 import { conn47ItemConnector, conn47ItemIntegration } from "./items/conn-shopify-desc.js";
 import { conn46ItemConnector, conn46ItemIntegration } from "./items/conn-whatsapp-tpl.js";
@@ -121,6 +122,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-vercel-deploy": "conn-vercel-deploy",
   "conn-figma-tokens": "conn-figma-tokens",
   "conn-shopify-desc": "conn-shopify-desc",
   "conn-whatsapp-tpl": "conn-whatsapp-tpl",
