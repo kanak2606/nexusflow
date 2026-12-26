@@ -1,3 +1,4 @@
+import { conn60ItemConnector, conn60ItemIntegration } from "./items/conn-reddit-post.js";
 import { conn59ItemConnector, conn59ItemIntegration } from "./items/conn-x-thread-post.js";
 import { conn58ItemConnector, conn58ItemIntegration } from "./items/conn-newsletter-gen.js";
 import { conn57ItemConnector, conn57ItemIntegration } from "./items/conn-podcast-notes.js";
@@ -132,6 +133,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-reddit-post": "conn-reddit-post",
   "conn-x-thread-post": "conn-x-thread-post",
   "conn-newsletter-gen": "conn-newsletter-gen",
   "conn-podcast-notes": "conn-podcast-notes",
