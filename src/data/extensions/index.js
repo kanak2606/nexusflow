@@ -1,3 +1,4 @@
+import { conn55ItemConnector, conn55ItemIntegration } from "./items/conn-webhook-retry.js";
 import { conn54ItemConnector, conn54ItemIntegration } from "./items/conn-webhook-hmac.js";
 import { conn53ItemConnector, conn53ItemIntegration } from "./items/conn-redis-cache-key.js";
 import { conn52ItemConnector, conn52ItemIntegration } from "./items/conn-pg-query-plan.js";
@@ -127,6 +128,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-webhook-retry": "conn-webhook-retry",
   "conn-webhook-hmac": "conn-webhook-hmac",
   "conn-redis-cache-key": "conn-redis-cache-key",
   "conn-pg-query-plan": "conn-pg-query-plan",
