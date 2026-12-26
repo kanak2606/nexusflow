@@ -1,3 +1,4 @@
+import { conn53ItemConnector, conn53ItemIntegration } from "./items/conn-redis-cache-key.js";
 import { conn52ItemConnector, conn52ItemIntegration } from "./items/conn-pg-query-plan.js";
 import { conn51ItemConnector, conn51ItemIntegration } from "./items/conn-s3-manifest.js";
 import { conn50ItemConnector, conn50ItemIntegration } from "./items/conn-cf-kv-sync.js";
@@ -125,6 +126,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-redis-cache-key": "conn-redis-cache-key",
   "conn-pg-query-plan": "conn-pg-query-plan",
   "conn-s3-manifest": "conn-s3-manifest",
   "conn-cf-kv-sync": "conn-cf-kv-sync",
