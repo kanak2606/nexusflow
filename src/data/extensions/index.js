@@ -1,3 +1,4 @@
+import { conn57ItemConnector, conn57ItemIntegration } from "./items/conn-podcast-notes.js";
 import { conn56ItemConnector, conn56ItemIntegration } from "./items/conn-email-html.js";
 import { conn55ItemConnector, conn55ItemIntegration } from "./items/conn-webhook-retry.js";
 import { conn54ItemConnector, conn54ItemIntegration } from "./items/conn-webhook-hmac.js";
@@ -129,6 +130,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-podcast-notes": "conn-podcast-notes",
   "conn-email-html": "conn-email-html",
   "conn-webhook-retry": "conn-webhook-retry",
   "conn-webhook-hmac": "conn-webhook-hmac",
