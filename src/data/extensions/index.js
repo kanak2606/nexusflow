@@ -1,3 +1,4 @@
+import { conn65ItemConnector, conn65ItemIntegration } from "./items/conn-zendesk-reply.js";
 import { conn64ItemConnector, conn64ItemIntegration } from "./items/conn-asana-task.js";
 import { conn63ItemConnector, conn63ItemIntegration } from "./items/conn-trello-card.js";
 import { conn62ItemConnector, conn62ItemIntegration } from "./items/conn-substack-note.js";
@@ -137,6 +138,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-zendesk-reply": "conn-zendesk-reply",
   "conn-asana-task": "conn-asana-task",
   "conn-trello-card": "conn-trello-card",
   "conn-substack-note": "conn-substack-note",
