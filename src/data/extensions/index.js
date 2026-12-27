@@ -1,3 +1,4 @@
+import { conn62ItemConnector, conn62ItemIntegration } from "./items/conn-substack-note.js";
 import { conn61ItemConnector, conn61ItemIntegration } from "./items/conn-medium-story.js";
 import { conn60ItemConnector, conn60ItemIntegration } from "./items/conn-reddit-post.js";
 import { conn59ItemConnector, conn59ItemIntegration } from "./items/conn-x-thread-post.js";
@@ -134,6 +135,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-substack-note": "conn-substack-note",
   "conn-medium-story": "conn-medium-story",
   "conn-reddit-post": "conn-reddit-post",
   "conn-x-thread-post": "conn-x-thread-post",
