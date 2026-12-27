@@ -1,3 +1,4 @@
+import { conn68ItemConnector, conn68ItemIntegration } from "./items/conn-local-file-sync.js";
 import { conn67ItemConnector, conn67ItemIntegration } from "./items/conn-grafana-annot.js";
 import { conn66ItemConnector, conn66ItemIntegration } from "./items/conn-sentry-triage.js";
 import { conn65ItemConnector, conn65ItemIntegration } from "./items/conn-zendesk-reply.js";
@@ -140,6 +141,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-local-file-sync": "conn-local-file-sync",
   "conn-grafana-annot": "conn-grafana-annot",
   "conn-sentry-triage": "conn-sentry-triage",
   "conn-zendesk-reply": "conn-zendesk-reply",
