@@ -1,3 +1,4 @@
+import { conn69ItemConnector, conn69ItemIntegration } from "./items/conn-desktop-notify.js";
 import { conn68ItemConnector, conn68ItemIntegration } from "./items/conn-local-file-sync.js";
 import { conn67ItemConnector, conn67ItemIntegration } from "./items/conn-grafana-annot.js";
 import { conn66ItemConnector, conn66ItemIntegration } from "./items/conn-sentry-triage.js";
@@ -141,6 +142,7 @@ export const EXTRA_CONNECTORS = [];
 export const EXTRA_INTEGRATIONS = [];
 export const EXTRA_TEMPLATES = {};
 export const EXTRA_INTEGRATION_MAP = {
+  "conn-desktop-notify": "conn-desktop-notify",
   "conn-local-file-sync": "conn-local-file-sync",
   "conn-grafana-annot": "conn-grafana-annot",
   "conn-sentry-triage": "conn-sentry-triage",
